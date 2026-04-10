@@ -662,6 +662,9 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
             )
         });
 
+        // Close the editor form after adding
+        setOpponentConfig(null);
+
         setTimeout(() => setSaveMessage(null), 2000);
     };
 
@@ -1822,7 +1825,12 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                                         setTargetBoxId(editingBox.id);
                                         setIsAddingNew(true);
                                     }}
-                                    className="w-full px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-lg transition-colors"
+                                    disabled={opponentConfig !== null && !(opponentConfig as any)?.id}
+                                    className={`w-full px-4 py-2 font-bold rounded-lg transition-colors ${
+                                        opponentConfig !== null && !(opponentConfig as any)?.id
+                                            ? 'bg-slate-300 text-slate-500 cursor-not-allowed'
+                                            : 'bg-emerald-500 hover:bg-emerald-600 text-white'
+                                    }`}
                                 >
                                     + 新規ポケモン追加
                                 </button>
