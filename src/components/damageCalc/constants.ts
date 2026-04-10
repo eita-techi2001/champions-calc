@@ -1,0 +1,240 @@
+import { t, toEnglish } from '@/core/translator';
+import { PokemonStats } from '@/types';
+import { BattleRule } from '@/types';
+
+// Helper: Hiragana to Katakana
+export const hiraganaToKatakana = (src: string) => {
+    return src.replace(/[\u3041-\u3096]/g, function (match) {
+        var chr = match.charCodeAt(0) + 0x60;
+        return String.fromCharCode(chr);
+    });
+};
+
+// Header Constants
+export const HEADERS_ATTACK = ['相手', '技', 'ダメージ', '確定数', '相手HP', '相手防御実数', '自分実数値', '自分持ち物', '場の状態'];
+export const HEADERS_DEF_PHYS = ['相手', '技', 'ダメージ', '確定数', '相手攻撃実数', 'HP実数', '防御実数', '自分持ち物', '場の状態'];
+export const HEADERS_DEF_SPEC = ['相手', '技', 'ダメージ', '確定数', '相手攻撃実数', 'HP実数', '特防実数', '自分持ち物', '場の状態'];
+export const HEADERS_OFF_LINE = ['必要実数値', '相手', '技', '必要SP', '自分持ち物', '相手HP', '相手耐久', 'H1', 'H32', 'HB/HD特化', '場の状態'];
+export const HEADERS_DEF_LINE_PHYS = ['必要実数値', '相手', '技', '必要SP', '自分持ち物', '特化', '結果2', '無補正32SP', '結果3', '場の状態'];
+export const HEADERS_DEF_LINE_SPEC = ['必要実数値', '相手', '技', '必要SP', '自分持ち物', '特化', '結果2', '無補正32SP', '結果3', '場の状態'];
+
+export const withRemarks = (headers: string[], showRemarks: boolean) =>
+    showRemarks ? [...headers, '備考'] : headers;
+
+// EV extraction helpers for sorting line tables
+export function extractOffensiveEV(str: string): number {
+    if (!str || str === '-') return Infinity;
+    const m = str.match(/(\d+)\s*$/);
+    return m ? parseInt(m[1], 10) : Infinity;
+}
+
+export function extractDefensiveEV(str: string): number {
+    if (!str || str === '-' || str === '無理') return Infinity;
+    if (str.startsWith('無振り')) return 0;
+    let total = 0;
+    const matches = str.matchAll(/[HBDS](\d+)/g);
+    for (const m of matches) {
+        total += parseInt(m[1], 10);
+    }
+    return total;
+}
+
+export const REFINED_ITEMS = [
+    '',
+    'Choice Band', 'Choice Specs', 'Wise Glasses', 'Muscle Band',
+    'Life Orb', 'Booster Energy',
+    'Sitrus Berry', 'Figy Berry',
+    'Assault Vest', 'Eviolite', 'Clear Amulet', 'Expert Belt',
+    'Charcoal', 'Mystic Water', 'Miracle Seed', 'Magnet', 'Hard Stone',
+    'Sharp Beak', 'Poison Barb', 'Never-Melt Ice', 'Spell Tag',
+    'Twisted Spoon', 'Soft Sand', 'Black Glasses', 'Metal Coat',
+    'Silk Scarf', 'Dragon Fang', 'Black Belt', 'Fairy Feather'
+];
+
+export const Z_CRYSTAL_ITEMS = [
+    '',
+    'Normalium Z', 'Fightinium Z', 'Flyinium Z', 'Poisonium Z',
+    'Groundium Z', 'Rockium Z', 'Buginium Z', 'Ghostium Z',
+    'Steelium Z', 'Firium Z', 'Waterium Z', 'Grassium Z',
+    'Electrium Z', 'Psychium Z', 'Icium Z', 'Dragonium Z',
+    'Darkinium Z', 'Fairium Z',
+    'Tapunium Z', 'Incinium Z', 'Decidium Z', 'Primarium Z',
+    'Pikanium Z', 'Lunalium Z', 'Solganium Z', 'Ultranecrozium Z',
+    'Mimikium Z', 'Marshadium Z',
+];
+
+export const MEGA_STONE_ITEMS = [
+    '',
+    'Kangaskhanite', 'Salamencite', 'Gengarite', 'Tyranitarite',
+    'Charizardite X', 'Charizardite Y', 'Lucarionite', 'Mawilite',
+    'Blazikenite', 'Gardevoirite', 'Mewtwonite X', 'Mewtwonite Y',
+];
+
+// Sentinel value representing "any mega stone" in the UI. Mega stones have no
+// per-stone held-item effect in damage calc (mega forms are already resolved via
+// species), so all mega stones collapse to this single entry. The calculator
+// strips this value to '' before handing off to @smogon/calc.
+export const MEGA_STONE_PLACEHOLDER = 'Mega Stone';
+
+// Pokemon Champions Regulation M-A allowed held items (excluding mega stones).
+// Source: pokemon_champions_regulation_m-a_held_items.xlsx
+//
+// Two-tier structure:
+//   M_A_LEGAL_*  — full M-A allow-list, used by validators (PokePaste sanitizer)
+//   M_A_*        — dropdown-shown subset, items with no effect on damage are removed
+//
+// Items legal under M-A but excluded from the dropdown:
+//   tools : Bright Powder, White Herb, Quick Claw, Mental Herb, King's Rock,
+//           Focus Band, Scope Lens, Shell Bell, Choice Scarf
+//   berries: Cheri / Chesto / Pecha / Rawst / Aspear / Leppa / Oran / Persim / Lum
+export const M_A_LEGAL_TOOL_ITEMS = [
+    'Bright Powder', 'White Herb', 'Quick Claw', 'Mental Herb', "King's Rock",
+    'Silver Powder', 'Focus Band', 'Scope Lens', 'Metal Coat', 'Leftovers',
+    'Soft Sand', 'Hard Stone', 'Miracle Seed', 'Black Glasses', 'Black Belt',
+    'Magnet', 'Mystic Water', 'Sharp Beak', 'Poison Barb', 'Never-Melt Ice',
+    'Spell Tag', 'Twisted Spoon', 'Charcoal', 'Dragon Fang', 'Silk Scarf',
+    'Shell Bell', 'Focus Sash', 'Choice Scarf', 'Fairy Feather', 'Light Ball',
+];
+
+export const M_A_LEGAL_BERRY_ITEMS = [
+    'Cheri Berry', 'Chesto Berry', 'Pecha Berry', 'Rawst Berry', 'Aspear Berry',
+    'Leppa Berry', 'Oran Berry', 'Persim Berry', 'Lum Berry', 'Sitrus Berry',
+];
+
+export const M_A_TOOL_ITEMS = [
+    'Silver Powder', 'Metal Coat', 'Leftovers',
+    'Soft Sand', 'Hard Stone', 'Miracle Seed', 'Black Glasses', 'Black Belt',
+    'Magnet', 'Mystic Water', 'Sharp Beak', 'Poison Barb', 'Never-Melt Ice',
+    'Spell Tag', 'Twisted Spoon', 'Charcoal', 'Dragon Fang', 'Silk Scarf',
+    'Focus Sash', 'Fairy Feather', 'Light Ball',
+];
+
+export const M_A_BERRY_ITEMS = [
+    'Sitrus Berry',
+];
+
+export const M_A_RESIST_BERRY_ITEMS = [
+    'Occa Berry', 'Passho Berry', 'Wacan Berry', 'Rindo Berry', 'Yache Berry',
+    'Chople Berry', 'Kebia Berry', 'Shuca Berry', 'Coba Berry', 'Payapa Berry',
+    'Tanga Berry', 'Charti Berry', 'Kasib Berry', 'Haban Berry', 'Colbur Berry',
+    'Babiri Berry', 'Roseli Berry', 'Chilan Berry',
+];
+
+// Display order: m-a / Z / ダイマ / テラス
+// Note: m-a (mega) rule maps to the 'default' system box which holds the M-A roster.
+// The legacy 'mega' system box (相手チームのリスト) is kept internally but no longer
+// referenced from the visible UI.
+export const RULE_BOX_MAP: Record<BattleRule, string> = {
+    mega:    'default',
+    z:       'z-default',
+    dynamax: 'dynamax-default',
+    tera:    'mega',
+};
+
+export const RULE_LABELS: Record<BattleRule, string> = {
+    mega:    'm-a',
+    z:       'Z',
+    dynamax: 'ダイマ',
+    tera:    'テラス',
+};
+
+export const NATURE_MODIFIERS: Record<string, { boosted: keyof PokemonStats | null, reduced: keyof PokemonStats | null }> = {
+    'Hardy': { boosted: null, reduced: null },
+    'Docile': { boosted: null, reduced: null },
+    'Serious': { boosted: null, reduced: null },
+    'Bashful': { boosted: null, reduced: null },
+    'Quirky': { boosted: null, reduced: null },
+    'Lonely': { boosted: 'atk', reduced: 'def' },
+    'Adamant': { boosted: 'atk', reduced: 'spa' },
+    'Naughty': { boosted: 'atk', reduced: 'spd' },
+    'Brave': { boosted: 'atk', reduced: 'spe' },
+    'Bold': { boosted: 'def', reduced: 'atk' },
+    'Impish': { boosted: 'def', reduced: 'spa' },
+    'Lax': { boosted: 'def', reduced: 'spd' },
+    'Relaxed': { boosted: 'def', reduced: 'spe' },
+    'Modest': { boosted: 'spa', reduced: 'atk' },
+    'Mild': { boosted: 'spa', reduced: 'def' },
+    'Rash': { boosted: 'spa', reduced: 'spd' },
+    'Quiet': { boosted: 'spa', reduced: 'spe' },
+    'Calm': { boosted: 'spd', reduced: 'atk' },
+    'Gentle': { boosted: 'spd', reduced: 'def' },
+    'Careful': { boosted: 'spd', reduced: 'spa' },
+    'Sassy': { boosted: 'spd', reduced: 'spe' },
+    'Timid': { boosted: 'spe', reduced: 'atk' },
+    'Hasty': { boosted: 'spe', reduced: 'def' },
+    'Jolly': { boosted: 'spe', reduced: 'spa' },
+    'Naive': { boosted: 'spe', reduced: 'spd' },
+};
+
+export const formatNatureName = (nature: string): string => {
+    const translated = t(nature);
+    return translated.replace(/\s*\([A-Z]↑[A-Z]↓\)/, '').trim();
+};
+
+export const getIconUrl = (speciesName: string) => {
+    if (!speciesName) return '';
+
+    let normalizedName = speciesName
+        .replace(/（/g, '(')
+        .replace(/）/g, ')');
+
+    let englishName = toEnglish(normalizedName);
+
+    const isRegionalForm = englishName.includes('-Alola') || englishName.includes('-Galar') ||
+                           englishName.includes('-Hisui') || englishName.includes('-Paldea');
+
+    englishName = englishName
+        .replace(/\s*\(Active\)/gi, '')
+        .replace(/\s*\(Inactive\)/gi, '')
+        .replace(/\s*[\(（][^)）]*[\)）]/g, '')
+        .trim();
+
+    let slug = englishName.toLowerCase()
+        .replace(/ /g, '-')
+        .replace(/[.'']/g, '');
+
+    const specialCases: Record<string, string> = {
+        'calyrex-shadow': 'calyrex-shadow-rider',
+        'calyrex-ice': 'calyrex-ice-rider',
+        'calyrex-ice-rider': 'calyrex-ice-rider',
+        'calyrex-shadow-rider': 'calyrex-shadow-rider',
+        'urshifu-rapid-strike': 'urshifu-rapid-strike',
+        'urshifu-single-strike': 'urshifu-single-strike',
+        'landorus-therian': 'landorus-therian',
+        'tornadus-therian': 'tornadus-therian',
+        'thundurus-therian': 'thundurus-therian',
+        'enamorus-therian': 'enamorus-therian',
+        'basculin-blue-striped': 'basculin-blue-striped',
+        'basculin-white-striped': 'basculin-white-striped',
+        'tauros-paldea-combat': 'tauros-paldea-combat',
+        'tauros-paldea-blaze': 'tauros-paldea-blaze',
+        'tauros-paldea-aqua': 'tauros-paldea-aqua',
+        'maushold-family-of-four': 'maushold',
+        'maushold-family-of-three': 'maushold',
+        'dudunsparce-two-segment': 'dudunsparce',
+        'dudunsparce-three-segment': 'dudunsparce',
+    };
+
+    slug = specialCases[slug] || slug;
+
+    const isGalarOrHisui = englishName.includes('-Galar') || englishName.includes('-Hisui');
+    const finalUrl = isRegionalForm
+        ? (isGalarOrHisui
+            ? `https://play.pokemonshowdown.com/sprites/gen5/${slug}.png`
+            : `https://play.pokemonshowdown.com/sprites/dex/${slug}.png`)
+        : `https://img.pokemondb.net/sprites/scarlet-violet/icon/${slug}.png`;
+
+    return finalUrl;
+};
+
+export const getItemIconUrl = (itemName: string) => {
+    if (!itemName || itemName === '-' || itemName === '(No Item)') return '';
+    if (itemName === 'Booster Energy') return '/items/booster-energy.png';
+    const slug = itemName.toLowerCase().replace(/ /g, '-').replace(/[^a-z0-9-]/g, '');
+    return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${slug}.png`;
+};
+
+export const getTypeIconUrl = (typeName: string) => {
+    if (!typeName || typeName === '-' || typeName === 'Terastal') return '';
+    return `https://play.pokemonshowdown.com/sprites/types/${typeName}.png`;
+};

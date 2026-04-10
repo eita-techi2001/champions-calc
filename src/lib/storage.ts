@@ -1,0 +1,290 @@
+import { BoxesState, PokemonBox, MetaPokemonVariant, BattleRule } from '@/types';
+import { AbilityBranches } from '@/data/ability_branches';
+
+const STORAGE_KEY = 'pokemon-damage-calc-boxes';
+const STORAGE_VERSION = 1;
+
+/**
+ * Load boxes from localStorage
+ * Returns null if no data exists
+ */
+export function loadBoxes(): BoxesState | null {
+    try {
+        if (typeof window === 'undefined') return null;
+
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (!stored) return null;
+
+        const data = JSON.parse(stored);
+        if (data.version !== STORAGE_VERSION) {
+            // Version mismatch - could implement migration here
+            return null;
+        }
+
+        return data.state as BoxesState;
+    } catch (error) {
+        console.error('Failed to load boxes from localStorage:', error);
+        return null;
+    }
+}
+
+/**
+ * Save boxes to localStorage
+ */
+export function saveBoxes(state: BoxesState): void {
+    try {
+        if (typeof window === 'undefined') return;
+
+        const data = {
+            version: STORAGE_VERSION,
+            state,
+            savedAt: Date.now(),
+        };
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (error) {
+        console.error('Failed to save boxes to localStorage:', error);
+        // Check if quota exceeded
+        if (error instanceof DOMException && error.name === 'QuotaExceededError') {
+            alert('保存容量が上限に達しました。古いBoxを削除してください。');
+        }
+    }
+}
+
+/**
+ * Get the active box from state
+ */
+export function getActiveBox(state: BoxesState): PokemonBox | null {
+    return state.boxes.find(b => b.id === state.activeBoxId) || null;
+}
+
+/**
+ * Create a new empty box
+ */
+export function createBox(name: string, rule?: BattleRule): PokemonBox {
+    return {
+        id: `box-${Date.now()}`,
+        name,
+        opponents: [],
+        excludedIds: [],
+        isDefault: false,
+        createdAt: Date.now(),
+        rule,
+    };
+}
+
+/**
+ * System box definitions: id → { name, idPrefix, rule }
+ */
+const SYSTEM_BOXES: { id: string; name: string; idPrefix: string; rule: BattleRule }[] = [
+    // 'default' box holds the M-A roster (272 species). Its rule is 'mega' (m-a) so
+    // M-A item restrictions and Champions database lookups apply.
+    { id: 'default',        name: 'm-aルール全種類',  idPrefix: 'default-meta-',  rule: 'mega' },
+    // Legacy boxes — kept internally so user data isn't lost, but hidden in the UI.
+    { id: 'mega',           name: '相手チームのリスト', idPrefix: 'mega-meta-',     rule: 'tera' },
+    { id: 'z-default',      name: 'Z技ルール上位',    idPrefix: 'z-meta-',        rule: 'z' },
+    { id: 'dynamax-default',name: 'ダイマルール上位', idPrefix: 'dynamax-meta-',  rule: 'dynamax' },
+];
+
+function createSystemBox(id: string, name: string, opponents: MetaPokemonVariant[], rule: BattleRule): PokemonBox {
+    return { id, name, opponents, excludedIds: [], isDefault: true, createdAt: Date.now(), rule };
+}
+
+/**
+ * Create sample opponents for the starter box (お試しチーム).
+ * Applies AbilityBranches so variant pokemon (Intimidate, weather setters etc.)
+ * get proper (発動)/(未発動) entries with groupIds.
+ */
+function createStarterOpponents(): MetaPokemonVariant[] {
+    const bases: MetaPokemonVariant[] = [
+        {
+            species: 'Garchomp',
+            item: '',
+            nature: 'Jolly',
+            ability: 'Rough Skin',
+            evs: { hp: 2, atk: 32, def: 0, spa: 0, spd: 0, spe: 32 },
+            moves: ['Dragon Claw', 'Earthquake', 'Stomping Tantrum', 'Rock Slide'],
+        },
+        {
+            species: 'Incineroar',
+            item: '',
+            nature: 'Impish',
+            ability: 'Intimidate',
+            evs: { hp: 32, atk: 0, def: 20, spa: 0, spd: 14, spe: 0 },
+            moves: ['Flare Blitz', 'Darkest Lariat'],
+        },
+        {
+            species: 'Charizard-Mega-Y',
+            item: '',
+            nature: 'Timid',
+            ability: 'Drought',
+            evs: { hp: 2, atk: 0, def: 0, spa: 32, spd: 0, spe: 32 },
+            moves: ['Heat Wave', 'Weather Ball', 'Solar Beam', 'Air Slash'],
+        },
+        {
+            species: 'Froslass-Mega',
+            item: '',
+            nature: 'Timid',
+            ability: 'Snow Warning',
+            evs: { hp: 2, atk: 0, def: 0, spa: 32, spd: 0, spe: 32 },
+            moves: ['Blizzard', 'Shadow Ball', 'Ice Beam'],
+        },
+    ];
+
+    const opponents: MetaPokemonVariant[] = [];
+    let ts = Date.now();
+    for (const base of bases) {
+        const groupId = `group-starter-${ts}`;
+        const branchFn = AbilityBranches[base.ability];
+        if (branchFn) {
+            const branches = branchFn(base);
+            branches.forEach((b, idx) => {
+                opponents.push({ ...b, id: `starter-${ts}-${idx}`, groupId } as any);
+            });
+        } else {
+            opponents.push({ ...base, id: `starter-${ts}`, groupId, extraLabel: '' } as any);
+        }
+        ts++;
+    }
+    return opponents;
+}
+
+function syncSystemBox(
+    saved: BoxesState,
+    id: string,
+    name: string,
+    idPrefix: string,
+    rule: BattleRule,
+    freshOpponents: MetaPokemonVariant[]
+): void {
+    const idx = saved.boxes.findIndex(b => b.id === id);
+    if (idx === -1) {
+        // Insert new system box after the previous system box (or at front)
+        const insertAfter = SYSTEM_BOXES.findIndex(sb => sb.id === id) - 1;
+        const refId = insertAfter >= 0 ? SYSTEM_BOXES[insertAfter].id : null;
+        const refIdx = refId ? saved.boxes.findIndex(b => b.id === refId) : -1;
+        const box = createSystemBox(id, name, freshOpponents, rule);
+        saved.boxes.splice(refIdx + 1, 0, box);
+    } else {
+        const box = saved.boxes[idx];
+        // System box names/rules are authoritative (handleRenameBox blocks isDefault boxes),
+        // so always sync the display name and rule from SYSTEM_BOXES.
+        box.name = name;
+        box.rule = rule;
+        const customOpponents = box.opponents.filter(o => {
+            const oid = (o as any).id;
+            return oid && !oid.startsWith(idPrefix);
+        }).map((o: any) => ({
+            ...o,
+            level: o.level || 50,
+            ivs: o.ivs || { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+            ranks: o.ranks || { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+        }));
+        box.opponents = [...freshOpponents, ...customOpponents];
+    }
+}
+
+/**
+ * Initialize boxes state (called on app start)
+ */
+export function initializeBoxes(
+    teraOpponents: MetaPokemonVariant[],
+    megaOpponents: MetaPokemonVariant[],
+    zOpponents: MetaPokemonVariant[],
+    dynamaxOpponents: MetaPokemonVariant[],
+): BoxesState {
+    const saved = loadBoxes();
+
+    const allOpponents = [teraOpponents, megaOpponents, zOpponents, dynamaxOpponents];
+
+    if (!saved) {
+        const boxes = SYSTEM_BOXES.map((sb, i) => createSystemBox(sb.id, sb.name, allOpponents[i], sb.rule));
+        // Create a starter box with sample pokemon so users can try the calculator immediately
+        const starterOpponents = createStarterOpponents();
+        const starterBox = createSystemBox('starter', 'お試しチーム', starterOpponents, 'mega');
+        starterBox.isDefault = false;
+        boxes.push(starterBox);
+        return { boxes, activeBoxId: 'starter' };
+    }
+
+    SYSTEM_BOXES.forEach((sb, i) => syncSystemBox(saved, sb.id, sb.name, sb.idPrefix, sb.rule, allOpponents[i]));
+
+    // Normalize all opponents
+    saved.boxes = saved.boxes.map(box => ({
+        ...box,
+        opponents: box.opponents.map((o: any) => ({
+            ...o,
+            level: o.level || 50,
+            ivs: o.ivs || { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+            ranks: o.ranks || { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+        })),
+    }));
+
+    // Ensure the starter box always exists for returning users
+    const NON_CALC_IDS = new Set(['default', 'mega', 'z-default', 'dynamax-default']);
+    if (!saved.boxes.find(b => b.id === 'starter')) {
+        const starterOpponents = createStarterOpponents();
+        const starterBox = createSystemBox('starter', 'お試しチーム', starterOpponents, 'mega');
+        starterBox.isDefault = false;
+        saved.boxes.push(starterBox);
+    }
+
+    // Migrate: if activeBoxId points to a non-calc box, switch to a user box
+    if (!saved.boxes.find(b => b.id === saved.activeBoxId) || NON_CALC_IDS.has(saved.activeBoxId)) {
+        const userBox = saved.boxes.find(b => !NON_CALC_IDS.has(b.id));
+        saved.activeBoxId = userBox?.id || 'starter';
+    }
+
+    return saved;
+}
+
+/**
+ * Create the default box with meta opponents (kept for compatibility)
+ */
+export function createDefaultBox(metaOpponents: MetaPokemonVariant[]): PokemonBox {
+    return createSystemBox('default', 'm-aルール全種類', metaOpponents, 'tera');
+}
+
+/**
+ * Clone a box
+ */
+export function cloneBox(box: PokemonBox, newName: string): PokemonBox {
+    return {
+        ...box,
+        id: `box-${Date.now()}`,
+        name: newName,
+        isDefault: false,
+        createdAt: Date.now(),
+    };
+}
+
+/**
+ * Export boxes state to JSON string (for backup/sharing)
+ */
+export function exportBoxes(state: BoxesState): string {
+    return JSON.stringify(state, null, 2);
+}
+
+/**
+ * Import boxes state from JSON string
+ * Returns null if invalid
+ */
+export function importBoxes(json: string): BoxesState | null {
+    try {
+        const state = JSON.parse(json) as BoxesState;
+
+        // Validate structure
+        if (!state.boxes || !Array.isArray(state.boxes)) return null;
+        if (!state.activeBoxId) return null;
+
+        // Ensure all boxes have required fields
+        for (const box of state.boxes) {
+            if (!box.id || !box.name || !Array.isArray(box.opponents)) return null;
+        }
+
+        return state;
+    } catch (error) {
+        console.error('Failed to import boxes:', error);
+        return null;
+    }
+}
