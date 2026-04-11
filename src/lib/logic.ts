@@ -620,6 +620,11 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                             if (globalField.global.isTabletsOfRuin) fieldArgs.isTabletsOfRuin = true;
                             if (globalField.global.isVesselOfRuin) fieldArgs.isVesselOfRuin = true;
 
+                            // 1b. Auras
+                            if (globalField.global.isFairyAura) fieldArgs.isFairyAura = true;
+                            if (globalField.global.isDarkAura) fieldArgs.isDarkAura = true;
+                            if (globalField.global.isAuraBreak) fieldArgs.isAuraBreak = true;
+
                             // 2. Side Logic (Context: User is Attacker, Opponent is Defender)
                             // User Side -> Attacker Side
                             fieldArgs.attackerSide = {
@@ -1201,6 +1206,11 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                             if (globalField.global.isBeadsOfRuin) fieldArgs.isBeadsOfRuin = true;
                             if (globalField.global.isTabletsOfRuin) fieldArgs.isTabletsOfRuin = true;
                             if (globalField.global.isVesselOfRuin) fieldArgs.isVesselOfRuin = true;
+
+                            // 1b. Auras
+                            if (globalField.global.isFairyAura) fieldArgs.isFairyAura = true;
+                            if (globalField.global.isDarkAura) fieldArgs.isDarkAura = true;
+                            if (globalField.global.isAuraBreak) fieldArgs.isAuraBreak = true;
 
                             // 2. Side Logic (Context: Opponent is Attacker, User is Defender)
                             // User Side -> Defender Side

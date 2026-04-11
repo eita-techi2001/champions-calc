@@ -2146,7 +2146,7 @@ export const MetaDefinitions: MetaPokemonVariant[] = [
         species: "Floette-Mega",
         item: "",
         nature: "Hardy",
-        ability: "Flower Veil",
+        ability: "Fairy Aura",
         evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
         moves: []
     },

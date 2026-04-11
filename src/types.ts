@@ -83,6 +83,9 @@ export interface GlobalFieldState {
         isBeadsOfRuin: boolean;
         isTabletsOfRuin: boolean;
         isVesselOfRuin: boolean;
+        isFairyAura: boolean;
+        isDarkAura: boolean;
+        isAuraBreak: boolean;
         isSpreadDamage?: boolean; // Added for Toggle (Default true)
         multiHitCount?: number; // 連続攻撃回数 (Default 5)
     };

@@ -275,7 +275,7 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
         terrain: 'None',
         userSide: { isReflect: false, isLightScreen: false, isFriendGuard: false, isHelpingHand: false },
         opponentSide: { isReflect: false, isLightScreen: false, isFriendGuard: false },
-        global: { isSwordOfRuin: false, isBeadsOfRuin: false, isTabletsOfRuin: false, isVesselOfRuin: false, isSpreadDamage: true }
+        global: { isSwordOfRuin: false, isBeadsOfRuin: false, isTabletsOfRuin: false, isVesselOfRuin: false, isFairyAura: false, isDarkAura: false, isAuraBreak: false, isSpreadDamage: true }
     });
 
     // Force re-render on mount
@@ -2116,6 +2116,25 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                                         <label className="flex items-center space-x-2 cursor-pointer">
                                             <input type="checkbox" checked={globalField.global.isVesselOfRuin} onChange={(e) => setGlobalField({ ...globalField, global: { ...globalField.global, isVesselOfRuin: e.target.checked } })} className="rounded border border-slate-300 text-red-400 focus:ring-red-400" />
                                             <span className="text-sm text-gray-600">わざわいのうつわ (C↓)</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                {/* Aura */}
+                                <div className="space-y-2">
+                                    <h4 className="text-sm font-bold text-slate-500">オーラ</h4>
+                                    <div className="space-y-1">
+                                        <label className="flex items-center space-x-2 cursor-pointer">
+                                            <input type="checkbox" checked={globalField.global.isFairyAura} onChange={(e) => setGlobalField({ ...globalField, global: { ...globalField.global, isFairyAura: e.target.checked } })} className="rounded border border-slate-300 text-pink-400 focus:ring-pink-400" />
+                                            <span className="text-sm text-gray-600">フェアリーオーラ</span>
+                                        </label>
+                                        <label className="flex items-center space-x-2 cursor-pointer">
+                                            <input type="checkbox" checked={globalField.global.isDarkAura} onChange={(e) => setGlobalField({ ...globalField, global: { ...globalField.global, isDarkAura: e.target.checked } })} className="rounded border border-slate-300 text-purple-400 focus:ring-purple-400" />
+                                            <span className="text-sm text-gray-600">ダークオーラ</span>
+                                        </label>
+                                        <label className="flex items-center space-x-2 cursor-pointer">
+                                            <input type="checkbox" checked={globalField.global.isAuraBreak} onChange={(e) => setGlobalField({ ...globalField, global: { ...globalField.global, isAuraBreak: e.target.checked } })} className="rounded border border-slate-300 text-gray-400 focus:ring-gray-400" />
+                                            <span className="text-sm text-gray-600">オーラブレイク</span>
                                         </label>
                                     </div>
                                 </div>
