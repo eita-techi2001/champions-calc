@@ -241,7 +241,7 @@ export function initializeBoxes(
 
     // Migrate: fix incorrect abilities in saved data
     const ABILITY_MIGRATIONS: Record<string, Record<string, string>> = {
-        'Floette-Mega': { 'Flower Veil': 'Fairy Aura' },
+        'Floette-Mega': { 'Flower Veil': 'Fairy Aura', 'Symbiosis': 'Fairy Aura' },
     };
 
     // Normalize all opponents
