@@ -303,6 +303,8 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
         'Drought', 'Drizzle', 'Sand Stream', 'Snow Warning', 'Grassy Surge', 'Electric Surge', 'Misty Surge', 'Psychic Surge',
         // Notable
         'Intimidate', 'Slow Start', 'Defeatist',
+        // Aura
+        'Fairy Aura', 'Dark Aura', 'Aura Break',
         // Berry Prevention
         'Unnerve', 'As One (Glastrier)', 'As One (Spectrier)'
     ]);

@@ -239,15 +239,25 @@ export function initializeBoxes(
 
     SYSTEM_BOXES.forEach((sb, i) => syncSystemBox(saved, sb.id, sb.name, sb.idPrefix, sb.rule, allOpponents[i]));
 
+    // Migrate: fix incorrect abilities in saved data
+    const ABILITY_MIGRATIONS: Record<string, Record<string, string>> = {
+        'Floette-Mega': { 'Flower Veil': 'Fairy Aura' },
+    };
+
     // Normalize all opponents
     saved.boxes = saved.boxes.map(box => ({
         ...box,
-        opponents: box.opponents.map((o: any) => ({
-            ...o,
-            level: o.level || 50,
-            ivs: o.ivs || { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
-            ranks: o.ranks || { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
-        })),
+        opponents: box.opponents.map((o: any) => {
+            const fix = ABILITY_MIGRATIONS[o.species];
+            const ability = (fix && fix[o.ability]) ? fix[o.ability] : o.ability;
+            return {
+                ...o,
+                ability,
+                level: o.level || 50,
+                ivs: o.ivs || { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+                ranks: o.ranks || { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+            };
+        }),
     }));
 
     // Ensure the starter box always exists for returning users
