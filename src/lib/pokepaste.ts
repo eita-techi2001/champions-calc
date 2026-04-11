@@ -268,9 +268,18 @@ export function parsePokePaste(text: string): UserPokemonConfig | null {
                     Object.assign(evs, rawEvs);
                 }
             }
-            // IVs (Champions: always 31, ignore IVs from PokePaste)
+            // IVs — In Champions IVs are always 31, but some tools write SP
+            // values under the "IVs:" label. If any value is outside the
+            // standard {0, 31} IV set, treat the whole line as SP values.
             else if (line.startsWith('IVs:') || line.startsWith('個体値:')) {
-                // Ignored in Champions — IVs are always 31
+                const ivString = line.split(':')[1].trim();
+                const rawIvs: PokemonStats = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+                parseEVs(ivString, rawIvs);
+                const vals = Object.values(rawIvs);
+                const looksLikeSP = vals.some(v => v > 0 && v !== 31);
+                if (looksLikeSP) {
+                    Object.assign(evs, rawIvs);
+                }
             }
             // Nature
             else if (line.includes('Nature') || line.includes('性格')) {
