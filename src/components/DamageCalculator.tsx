@@ -5,7 +5,7 @@ import { getAllMoves, calculateCustom, getMetaOpponents, getMegaOpponents, getZO
 import { PokemonStats, UserPokemonConfig, GlobalFieldState, CalculationSettings, VariantFilterMode, BoxesState, PokemonBox, BattleRule } from '@/types';
 import { t, tType, translateText, toEnglish } from '@/core/translator';
 import { AbilityBranches } from '@/data/ability_branches';
-import { initializeBoxes, saveBoxes, getActiveBox, createBox, cloneBox } from '@/lib/storage';
+import { initializeBoxes, saveBoxes, getActiveBox, createBox, cloneBox, loadUserDefaults, saveUserDefault } from '@/lib/storage';
 import { parsePokePaste, parseMultiplePokePaste, formatToPokePaste, formatMultipleToPokePaste } from '@/lib/pokepaste';
 import {
     HEADERS_ATTACK, HEADERS_DEF_PHYS, HEADERS_DEF_SPEC,
@@ -52,6 +52,7 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
     const [importModalOpen, setImportModalOpen] = useState(false);
     const [createBoxModalOpen, setCreateBoxModalOpen] = useState(false);
     const [renameBoxModalOpen, setRenameBoxModalOpen] = useState(false);
+    const [saveToDefault, setSaveToDefault] = useState(true);
     // Two-screen team management: 'list' shows the team picker view, 'detail'
     // shows a single team's pokemon contents (Showdown teambuilder feel).
     const [manageScreen, setManageScreen] = useState<'list' | 'detail'>('list');
@@ -332,22 +333,25 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
             if (dataRes.success && dataRes.data) {
                 const bs = dataRes.data.baseStats;
 
-                // Use m-a default box entry as template if available
+                // Priority: 1) User saved defaults, 2) m-a default box template, 3) heuristic
+                const userDefaults = loadUserDefaults();
+                const userSaved = userDefaults[engSpecies];
                 const template = defaultBoxOpponents.find((o: any) => o.species === engSpecies);
+                const source = userSaved || template;
 
                 let newConfig: UserPokemonConfig;
-                if (template) {
-                    const movesTranslated = (template.moves || []).map((m: string) => tFn(m));
+                if (source) {
+                    const movesTranslated = (source.moves || []).map((m: string) => tFn(m));
                     while (movesTranslated.length < 4) movesTranslated.push('');
                     newConfig = {
-                        species: template.species,
-                        item: template.item || '',
-                        ability: template.ability || dataRes.data.abilities?.['0'] || '',
-                        evs: template.evs || { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+                        species: source.species,
+                        item: source.item || '',
+                        ability: source.ability || dataRes.data.abilities?.['0'] || '',
+                        evs: source.evs || { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
                         ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
                         ranks: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
-                        nature: template.nature || 'Hardy',
-                        teraType: template.teraType || dataRes.data.types[0],
+                        nature: source.nature || 'Hardy',
+                        teraType: source.teraType || dataRes.data.types[0],
                         moves: movesTranslated,
                     };
                 } else {
@@ -1068,6 +1072,20 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                 setError(null);
             } else {
                 setError(res.error || 'Calculation failed');
+            }
+
+            // Save user Pokemon config to separate localStorage for future reuse
+            if (saveToDefault && currentConfig) {
+                const engSpecies = toEnglish(currentConfig.species) || currentConfig.species;
+                saveUserDefault(engSpecies, {
+                    species: engSpecies,
+                    ability: toEnglish(currentConfig.ability) || currentConfig.ability,
+                    nature: toEnglish(currentConfig.nature) || currentConfig.nature,
+                    item: toEnglish(currentConfig.item) || currentConfig.item,
+                    evs: { ...currentConfig.evs },
+                    moves: currentConfig.moves.filter(m => m).map(m => toEnglish(m) || m),
+                    teraType: currentConfig.teraType,
+                });
             }
         });
     };
@@ -2162,6 +2180,15 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                                                     className="w-4 h-4 bg-white border border-slate-200 rounded focus:ring-1 focus:ring-emerald-500"
                                                 />
                                                 耐久ライン: 最大効率
+                                            </label>
+                                            <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-600">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={saveToDefault}
+                                                    onChange={(e) => setSaveToDefault(e.target.checked)}
+                                                    className="w-4 h-4 bg-white border border-slate-200 rounded focus:ring-1 focus:ring-emerald-500"
+                                                />
+                                                計算時にデフォルトへ登録
                                             </label>
                                         </div>
                                     </div>

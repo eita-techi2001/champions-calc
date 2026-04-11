@@ -181,7 +181,7 @@ export const getIconUrl = (speciesName: string) => {
     let englishName = toEnglish(normalizedName);
 
     const isRegionalForm = englishName.includes('-Alola') || englishName.includes('-Galar') ||
-                           englishName.includes('-Hisui') || englishName.includes('-Paldea');
+                           englishName.includes('-Hisui');
 
     englishName = englishName
         .replace(/\s*\(Active\)/gi, '')
@@ -206,9 +206,10 @@ export const getIconUrl = (speciesName: string) => {
         'enamorus-therian': 'enamorus-therian',
         'basculin-blue-striped': 'basculin-blue-striped',
         'basculin-white-striped': 'basculin-white-striped',
-        'tauros-paldea-combat': 'tauros-paldea-combat',
-        'tauros-paldea-blaze': 'tauros-paldea-blaze',
-        'tauros-paldea-aqua': 'tauros-paldea-aqua',
+        'tauros-paldea-combat': 'tauros-paldean-combat',
+        'tauros-paldea-blaze': 'tauros-paldean-blaze',
+        'tauros-paldea-aqua': 'tauros-paldean-aqua',
+        'meowstic-f': 'meowstic-female',
         'maushold-family-of-four': 'maushold',
         'maushold-family-of-three': 'maushold',
         'dudunsparce-two-segment': 'dudunsparce',
@@ -216,6 +217,37 @@ export const getIconUrl = (speciesName: string) => {
     };
 
     slug = specialCases[slug] || slug;
+
+    // New Champions Mega Evolution sprites (local files, dex number → slug mapping)
+    const newMegaSprites: Record<string, string> = {
+        'clefable-mega': '/sprites/mega/036-m.png',
+        'victreebel-mega': '/sprites/mega/071-m.png',
+        'starmie-mega': '/sprites/mega/121-m.png',
+        'dragonite-mega': '/sprites/mega/149-m.png',
+        'meganium-mega': '/sprites/mega/154-m.png',
+        'feraligatr-mega': '/sprites/mega/160-m.png',
+        'skarmory-mega': '/sprites/mega/227-m.png',
+        'chimecho-mega': '/sprites/mega/358-m.png',
+        'froslass-mega': '/sprites/mega/478-m.png',
+        'emboar-mega': '/sprites/mega/500-m.png',
+        'excadrill-mega': '/sprites/mega/530-m.png',
+        'chandelure-mega': '/sprites/mega/609-m.png',
+        'golurk-mega': '/sprites/mega/623-m.png',
+        'chesnaught-mega': '/sprites/mega/652-m.png',
+        'delphox-mega': '/sprites/mega/655-m.png',
+        'greninja-mega': '/sprites/mega/658-m.png',
+        'floette-mega': '/sprites/mega/670-m.png',
+        'meowstic-m-mega': '/sprites/mega/678-m.png',
+        'hawlucha-mega': '/sprites/mega/701-m.png',
+        'crabominable-mega': '/sprites/mega/740-m.png',
+        'drampa-mega': '/sprites/mega/780-m.png',
+        'scovillain-mega': '/sprites/mega/952-m.png',
+        'glimmora-mega': '/sprites/mega/970-m.png',
+    };
+
+    if (newMegaSprites[slug]) {
+        return newMegaSprites[slug];
+    }
 
     const isGalarOrHisui = englishName.includes('-Galar') || englishName.includes('-Hisui');
     const finalUrl = isRegionalForm

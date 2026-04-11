@@ -3,6 +3,38 @@ import { AbilityBranches } from '@/data/ability_branches';
 
 const STORAGE_KEY = 'pokemon-damage-calc-boxes';
 const STORAGE_VERSION = 1;
+const USER_DEFAULTS_KEY = 'pokemon-damage-calc-user-defaults';
+
+export interface UserDefaultEntry {
+    species: string;
+    ability: string;
+    nature: string;
+    item: string;
+    evs: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
+    moves: string[];
+    teraType?: string;
+}
+
+export function loadUserDefaults(): Record<string, UserDefaultEntry> {
+    try {
+        if (typeof window === 'undefined') return {};
+        const stored = localStorage.getItem(USER_DEFAULTS_KEY);
+        return stored ? JSON.parse(stored) : {};
+    } catch {
+        return {};
+    }
+}
+
+export function saveUserDefault(species: string, entry: UserDefaultEntry): void {
+    try {
+        if (typeof window === 'undefined') return;
+        const defaults = loadUserDefaults();
+        defaults[species] = entry;
+        localStorage.setItem(USER_DEFAULTS_KEY, JSON.stringify(defaults));
+    } catch (error) {
+        console.error('Failed to save user default:', error);
+    }
+}
 
 /**
  * Load boxes from localStorage
