@@ -382,6 +382,17 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
         });
     };
 
+    /** Reset all opponent-edit related state so stale data doesn't leak
+     *  into the next edit or add session. */
+    const resetOpponentForm = () => {
+        setOpponentConfig(null);
+        setOpponentAvailableAbilities([]);
+        setOpponentBaseStats(null);
+        setSelectedOpponent('');
+        setCustomLabel('');
+        setSelectedOpponentId(null);
+    };
+
     const handleLoadOpponent = async (rawName: string) => {
         setSelectedOpponent(rawName);
 
@@ -665,8 +676,8 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
             )
         });
 
-        // Close the editor form after adding
-        setOpponentConfig(null);
+        // Close the editor form after adding and clear all stale state
+        resetOpponentForm();
 
         setTimeout(() => setSaveMessage(null), 2000);
     };
@@ -1477,7 +1488,7 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                         <div className="flex items-center justify-between gap-2 bg-white border-2 border-slate-200 rounded-xl p-3 shadow-sm">
                             <button
                                 onClick={() => {
-                                    setOpponentConfig(null);
+                                    resetOpponentForm();
                                     handleBackToTeamList();
                                 }}
                                 className="flex items-center gap-2 px-5 py-3 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-base font-bold rounded-lg transition-colors shadow-sm"
@@ -1521,7 +1532,7 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                                 {/* Prominent close button — visible only in inline manage detail mode */}
                                 {editMode === 'manage' && manageScreen === 'detail' && (
                                     <button
-                                        onClick={() => setOpponentConfig(null)}
+                                        onClick={() => resetOpponentForm()}
                                         className="w-10 h-10 flex items-center justify-center rounded-lg bg-red-50 hover:bg-red-100 border-2 border-red-300 text-red-500 hover:text-red-700 text-2xl font-bold transition-colors"
                                         title="閉じる"
                                     >
@@ -1590,13 +1601,19 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                                                 />
                                             )}
                                             <div className="flex-grow max-w-md">
-                                                <AutocompleteInput
-                                                    value={selectedOpponent}
-                                                    onChange={setSelectedOpponent}
-                                                    onSelect={handleLoadOpponent}
-                                                    itemList={translatedSpeciesList}
-                                                    placeholder="ポケモンを検索して追加..."
-                                                />
+                                                {editMode === 'manage' && manageScreen === 'detail' && (opponentConfig as any)?.id ? (
+                                                    <span className="text-lg font-bold text-slate-800">
+                                                        {t(opponentConfig!.species)}
+                                                    </span>
+                                                ) : (
+                                                    <AutocompleteInput
+                                                        value={selectedOpponent}
+                                                        onChange={setSelectedOpponent}
+                                                        onSelect={handleLoadOpponent}
+                                                        itemList={translatedSpeciesList}
+                                                        placeholder="ポケモンを検索して追加..."
+                                                    />
+                                                )}
                                             </div>
                                         </div>
                                         {/* In manage detail edit mode (has id), auto-save handles
@@ -1829,6 +1846,7 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                             <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
                                 <button
                                     onClick={() => {
+                                        resetOpponentForm();
                                         setOpponentConfig({
                                             species: '', item: '', nature: 'Hardy', ability: '',
                                             evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
@@ -1836,8 +1854,6 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                                             ranks: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
                                             moves: ['', '', '', ''],
                                         } as any);
-                                        setOpponentBaseStats(null);
-                                        setCustomLabel('');
                                         setTargetBoxId(editingBox.id);
                                         setIsAddingNew(true);
                                     }}
