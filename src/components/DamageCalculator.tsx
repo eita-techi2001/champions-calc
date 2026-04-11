@@ -1,11 +1,11 @@
 'use client';
 
 import { useState, useTransition, useEffect, useMemo, useRef } from 'react';
-import { getAllMoves, calculateCustom, getMetaOpponents, getMegaOpponents, getZOpponents, getDynamaxOpponents, getAllSpecies, getMaAllSpecies, getPokemonData, getMaPokemonData, getTranslationData } from '@/app/actions';
+import { getAllMoves, calculateCustom, getMetaOpponents, getMegaOpponents, getZOpponents, getDynamaxOpponents, getAllSpecies, getMaAllSpecies, getPokemonData, getMaPokemonData, getTranslationData, getLearnset, getMaLearnset } from '@/app/actions';
 import { PokemonStats, UserPokemonConfig, GlobalFieldState, CalculationSettings, VariantFilterMode, BoxesState, PokemonBox, BattleRule } from '@/types';
 import { t, tType, translateText, toEnglish } from '@/core/translator';
 import { AbilityBranches } from '@/data/ability_branches';
-import { initializeBoxes, saveBoxes, getActiveBox, createBox, cloneBox, loadUserDefaults, saveUserDefault } from '@/lib/storage';
+import { initializeBoxes, saveBoxes, getActiveBox, createBox, cloneBox, loadUserDefault, saveUserDefault } from '@/lib/storage';
 import { parsePokePaste, parseMultiplePokePaste, formatToPokePaste, formatMultipleToPokePaste } from '@/lib/pokepaste';
 import {
     HEADERS_ATTACK, HEADERS_DEF_PHYS, HEADERS_DEF_SPEC,
@@ -250,8 +250,6 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
 
         setIsThinkingMoves(true);
         startTransition(async () => {
-            const { getLearnset, getMaLearnset } = await import('@/app/actions');
-
             let learned: string[] = [];
             if (activeBoxRule === 'mega') {
                 learned = await getMaLearnset(species);
@@ -323,41 +321,44 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
     const handleLoadUserPokemon = (inputVal: string) => {
         setSelectedConfig(inputVal);
 
+        const engSpecies = toEnglish(inputVal) || inputVal;
+        if (!engSpecies) return;
+
+        // Immediately set config from local data (no server round-trip)
+        const userSaved = loadUserDefault(engSpecies);
+        const template = defaultBoxOpponents.find((o: any) => o.species === engSpecies);
+        const source = userSaved || template;
+
+        if (source) {
+            const movesTranslated = (source.moves || []).map((m: string) => t(m));
+            while (movesTranslated.length < 4) movesTranslated.push('');
+            setCurrentConfig({
+                species: source.species || engSpecies,
+                item: source.item || '',
+                ability: source.ability || '',
+                evs: source.evs || { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+                ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+                ranks: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+                nature: source.nature || 'Hardy',
+                teraType: source.teraType || '',
+                moves: movesTranslated,
+            });
+        }
+
+        // Fetch server data in background (baseStats, abilities, types)
         startTransition(async () => {
-            const { toEnglish, t: tFn } = await import('@/core/translator');
-            const engSpecies = toEnglish(inputVal) || inputVal;
-
-            if (!engSpecies) return;
-
             const dataRes = await fetchPokemonDataForRule(engSpecies);
             if (dataRes.success && dataRes.data) {
-                const bs = dataRes.data.baseStats;
+                setBaseStats(dataRes.data.baseStats);
+                if (dataRes.data.abilities) {
+                    setUserAvailableAbilities(Object.values(dataRes.data.abilities));
+                }
 
-                // Priority: 1) User saved defaults, 2) m-a default box template, 3) heuristic
-                const userDefaults = loadUserDefaults();
-                const userSaved = userDefaults[engSpecies];
-                const template = defaultBoxOpponents.find((o: any) => o.species === engSpecies);
-                const source = userSaved || template;
-
-                let newConfig: UserPokemonConfig;
-                if (source) {
-                    const movesTranslated = (source.moves || []).map((m: string) => tFn(m));
-                    while (movesTranslated.length < 4) movesTranslated.push('');
-                    newConfig = {
-                        species: source.species,
-                        item: source.item || '',
-                        ability: source.ability || dataRes.data.abilities?.['0'] || '',
-                        evs: source.evs || { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
-                        ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
-                        ranks: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
-                        nature: source.nature || 'Hardy',
-                        teraType: source.teraType || dataRes.data.types[0],
-                        moves: movesTranslated,
-                    };
-                } else {
-                    // Fallback: heuristic defaults
+                if (!source) {
+                    // No local data: build config from server data
+                    const bs = dataRes.data.baseStats;
                     const isPhysical = bs.atk >= bs.spa;
-                    newConfig = {
+                    setCurrentConfig({
                         species: dataRes.data.species,
                         item: '',
                         ability: dataRes.data.abilities?.['0'] || '',
@@ -367,18 +368,16 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                         nature: isPhysical ? 'Jolly' : 'Timid',
                         teraType: dataRes.data.types[0],
                         moves: ['', '', '', ''],
-                    };
-                }
-
-                setCurrentConfig(newConfig);
-                setBaseStats(bs);
-                if (dataRes.data.abilities) {
-                    setUserAvailableAbilities(Object.values(dataRes.data.abilities));
+                    });
+                } else {
+                    // Fill in missing fields from server data
+                    setCurrentConfig(prev => prev ? {
+                        ...prev,
+                        ability: prev.ability || dataRes.data.abilities?.['0'] || '',
+                        teraType: prev.teraType || dataRes.data.types[0],
+                    } : prev);
                 }
                 setError(null);
-
-            } else {
-                // Species not found
             }
         });
     };
@@ -1030,7 +1029,6 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
         setResults(null);
 
         startTransition(async () => {
-            const { toEnglish } = await import('@/core/translator');
             // Reverse translate moves for calculation and ensure all required fields
             const calculationConfig = {
                 ...currentConfig,

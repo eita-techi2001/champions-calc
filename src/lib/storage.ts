@@ -3,7 +3,7 @@ import { AbilityBranches } from '@/data/ability_branches';
 
 const STORAGE_KEY = 'pokemon-damage-calc-boxes';
 const STORAGE_VERSION = 1;
-const USER_DEFAULTS_KEY = 'pokemon-damage-calc-user-defaults';
+const USER_DEFAULT_PREFIX = 'pkd-';
 
 export interface UserDefaultEntry {
     species: string;
@@ -15,22 +15,20 @@ export interface UserDefaultEntry {
     teraType?: string;
 }
 
-export function loadUserDefaults(): Record<string, UserDefaultEntry> {
+export function loadUserDefault(species: string): UserDefaultEntry | null {
     try {
-        if (typeof window === 'undefined') return {};
-        const stored = localStorage.getItem(USER_DEFAULTS_KEY);
-        return stored ? JSON.parse(stored) : {};
+        if (typeof window === 'undefined') return null;
+        const stored = localStorage.getItem(USER_DEFAULT_PREFIX + species);
+        return stored ? JSON.parse(stored) : null;
     } catch {
-        return {};
+        return null;
     }
 }
 
 export function saveUserDefault(species: string, entry: UserDefaultEntry): void {
     try {
         if (typeof window === 'undefined') return;
-        const defaults = loadUserDefaults();
-        defaults[species] = entry;
-        localStorage.setItem(USER_DEFAULTS_KEY, JSON.stringify(defaults));
+        localStorage.setItem(USER_DEFAULT_PREFIX + species, JSON.stringify(entry));
     } catch (error) {
         console.error('Failed to save user default:', error);
     }

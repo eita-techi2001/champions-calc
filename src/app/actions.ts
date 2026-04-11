@@ -9,11 +9,19 @@ import { Generations } from '@smogon/calc';
 const DATA_DIR = path.join(process.cwd(), 'src/data');
 const gen = Generations.get(9);
 
+// Module-level cache for JSON files (read once, reuse across requests)
+const jsonCache = new Map<string, any>();
+
 function readJson<T>(filePath: string): T | null {
-    if (!fs.existsSync(filePath)) return null;
+    const cached = jsonCache.get(filePath);
+    if (cached !== undefined) return cached as T;
+    if (!fs.existsSync(filePath)) { jsonCache.set(filePath, null); return null; }
     try {
-        return JSON.parse(fs.readFileSync(filePath, 'utf8')) as T;
+        const data = JSON.parse(fs.readFileSync(filePath, 'utf8')) as T;
+        jsonCache.set(filePath, data);
+        return data;
     } catch {
+        jsonCache.set(filePath, null);
         return null;
     }
 }
@@ -47,6 +55,9 @@ const CATEGORY_ORDER: Record<string, number> = {
     Physical: 0, Special: 1, Status: 2,
 };
 
+// Cache sorted learnsets per species
+const learnsetCache = new Map<string, string[]>();
+
 function sortMovesChampionsOrder(moveNames: string[]): string[] {
     type Entry = { name: string; type: number; category: number; bp: number };
     const entries: Entry[] = moveNames.map(name => {
@@ -70,6 +81,10 @@ function sortMovesChampionsOrder(moveNames: string[]): string[] {
 
 
 export async function getLearnset(species: string): Promise<string[]> {
+    const cacheKey = `learnset:${species}`;
+    const cached = learnsetCache.get(cacheKey);
+    if (cached) return cached;
+
     try {
         const learnsets = readJson<Record<string, any>>(path.join(DATA_DIR, 'learnsets.json'));
         if (!learnsets) return [];
@@ -77,13 +92,10 @@ export async function getLearnset(species: string): Promise<string[]> {
 
         let data = learnsets[id];
         if (!data) {
-            // Mega forms share learnsets with their base species (e.g. "Kangaskhan-Mega" → "kangaskhan")
             const baseId = toID(species.replace(/-Mega.*$/i, ''));
             if (baseId !== id) data = learnsets[baseId];
         }
-        if (!data) return [];
-
-        if (!data.learnset) return [];
+        if (!data || !data.learnset) return [];
 
         const moveIds = Object.keys(data.learnset);
         const moveNames = moveIds.map(id => {
@@ -91,7 +103,9 @@ export async function getLearnset(species: string): Promise<string[]> {
             return m ? m.name : id;
         }).filter((m): m is string => !!m);
 
-        return sortMovesChampionsOrder(moveNames);
+        const sorted = sortMovesChampionsOrder(moveNames);
+        learnsetCache.set(cacheKey, sorted);
+        return sorted;
     } catch (e) {
         console.error('Error fetching learnset:', e);
         return [];
@@ -133,19 +147,23 @@ function megaBaseForm(species: string): string | null {
 }
 
 export async function getMaLearnset(species: string): Promise<string[]> {
+    const cacheKey = `ma:${species}`;
+    const cached = learnsetCache.get(cacheKey);
+    if (cached) return cached;
+
     try {
         const learnsets = readJson<Record<string, string[]>>(
             path.join(DATA_DIR, 'ma_learnsets.json')
         );
         if (!learnsets) return [];
-        // Terapagos → Terapagos-Terastal (parity with other M-A lookups)
         let key = species === 'Terapagos' ? 'Terapagos-Terastal' : species;
-        // Mega forms inherit moves from their base form within the M-A roster.
         const baseKey = megaBaseForm(key);
         if (baseKey && learnsets[baseKey]) key = baseKey;
         const moves = learnsets[key];
         if (!moves) return [];
-        return sortMovesChampionsOrder(moves);
+        const sorted = sortMovesChampionsOrder(moves);
+        learnsetCache.set(cacheKey, sorted);
+        return sorted;
     } catch (e) {
         console.error('Error fetching M-A learnset:', e);
         return [];
