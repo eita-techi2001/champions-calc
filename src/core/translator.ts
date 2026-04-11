@@ -135,6 +135,7 @@ export const japaneseDict: { [key: string]: string } = {
     "Chesnaught-Mega":  "メガブリガロン",
     "Delphox-Mega":     "メガマフォクシー",
     "Greninja-Mega":    "メガゲッコウガ",
+    "Floette-Eternal":  "フラエッテ(えいえんのはな)",
     "Floette-Mega":     "メガフラエッテ",
     "Meowstic-M-Mega":  "メガニャオニクス",
     "Hawlucha-Mega":    "メガルチャブル",
@@ -330,6 +331,7 @@ export const japaneseDict: { [key: string]: string } = {
     "Astral Barrage": "アストラルビット",
 
     "Draining Kiss": "ドレインキッス",
+    "Light of Ruin": "はめつのひかり",
     "Electro Drift": "イナズマドライブ",
     "Draco Meteor": "りゅうせいぐん",
     "Volt Switch": "ボルトチェンジ",
