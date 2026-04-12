@@ -150,7 +150,8 @@ export class LineExplorer {
         category: 'Physical' | 'Special',
         isTargetTera: boolean = false,
         isUserTera: boolean = false,
-        fieldArgs: any = {}
+        fieldArgs: any = {},
+        mode: 'hp' | 'bd' = 'hp'
     ): LineResult & { thresholdDesc?: string } {
         const defKey = category === 'Physical' ? 'def' : 'spd';
 
@@ -202,73 +203,82 @@ export class LineExplorer {
             let bestResult: Candidate | null = null;
             let efficientResult: Candidate | null = null;
 
-            // Helper: binary search HP (SP 0-32) for a fixed BD SP value
-            // Champions: SP values 0-32, converted to EV (×8) in calculator.ts
-            const bsearchHP = (fixedDefSp: number): Candidate | null => {
-                // Quick check: does H32 SP + fixedDefSp work?
-                const maxCheck = this.checkSurvives(target, user, move, category, 32, fixedDefSp, targetSurvivable, isTargetTera, isUserTera, fieldArgs, natureOverride);
+            // Mode-aware helpers. Primary = stat we binary-search (heavily invested).
+            // Secondary = stat we fix at a small cap. In 'hp' mode primary=HP,
+            // secondary=BD; in 'bd' mode primary=BD, secondary=HP.
+            const packEvs = (primarySp: number, secondarySp: number): [number, number] =>
+                mode === 'hp' ? [primarySp, secondarySp] : [secondarySp, primarySp];
+
+            // Binary search primary (0-32) for a fixed secondary SP value.
+            const bsearchPrimary = (fixedSecondarySp: number): Candidate | null => {
+                const [maxHp, maxDef] = packEvs(32, fixedSecondarySp);
+                const maxCheck = this.checkSurvives(target, user, move, category, maxHp, maxDef, targetSurvivable, isTargetTera, isUserTera, fieldArgs, natureOverride);
                 if (!maxCheck.survives) return null;
 
-                // Quick check: does H0 SP + fixedDefSp work?
-                const minCheck = this.checkSurvives(target, user, move, category, 0, fixedDefSp, targetSurvivable, isTargetTera, isUserTera, fieldArgs, natureOverride);
-                if (minCheck.survives) return { hp: 0, def: fixedDefSp, total: fixedDefSp, stat: minCheck.defStat };
+                const [minHp, minDef] = packEvs(0, fixedSecondarySp);
+                const minCheck = this.checkSurvives(target, user, move, category, minHp, minDef, targetSurvivable, isTargetTera, isUserTera, fieldArgs, natureOverride);
+                if (minCheck.survives) return { hp: minHp, def: minDef, total: minHp + minDef, stat: minCheck.defStat };
 
-                // Binary search for minimum HP SP (1-32)
-                let low = 1, high = 32, minH = 32;
+                let low = 1, high = 32, minPrimary = 32;
                 while (low <= high) {
                     const mid = Math.floor((low + high) / 2);
-                    const hpSp = mid; // SP value
-                    const check = this.checkSurvives(target, user, move, category, hpSp, fixedDefSp, targetSurvivable, isTargetTera, isUserTera, fieldArgs, natureOverride);
+                    const [hp, def] = packEvs(mid, fixedSecondarySp);
+                    const check = this.checkSurvives(target, user, move, category, hp, def, targetSurvivable, isTargetTera, isUserTera, fieldArgs, natureOverride);
                     if (check.survives) {
-                        minH = mid;
+                        minPrimary = mid;
                         high = mid - 1;
                     } else {
                         low = mid + 1;
                     }
                 }
-                const finalCheck = this.checkSurvives(target, user, move, category, minH, fixedDefSp, targetSurvivable, isTargetTera, isUserTera, fieldArgs, natureOverride);
-                return { hp: minH, def: fixedDefSp, total: minH + fixedDefSp, stat: finalCheck.defStat };
+                const [fhp, fdef] = packEvs(minPrimary, fixedSecondarySp);
+                const finalCheck = this.checkSurvives(target, user, move, category, fhp, fdef, targetSurvivable, isTargetTera, isUserTera, fieldArgs, natureOverride);
+                return { hp: fhp, def: fdef, total: fhp + fdef, stat: finalCheck.defStat };
             };
 
-            // Helper: binary search BD SP for fixed HP=32 SP
-            const bsearchDef = (lowDefSp: number, highDefSp: number): Candidate | null => {
-                // Quick check: does max BD SP work?
-                const maxCheck = this.checkSurvives(target, user, move, category, 32, highDefSp, targetSurvivable, isTargetTera, isUserTera, fieldArgs, natureOverride);
+            // Binary search secondary SP with primary fixed at 32 (fallback stage).
+            const bsearchSecondary = (lowSecSp: number, highSecSp: number): Candidate | null => {
+                const [maxHp, maxDef] = packEvs(32, highSecSp);
+                const maxCheck = this.checkSurvives(target, user, move, category, maxHp, maxDef, targetSurvivable, isTargetTera, isUserTera, fieldArgs, natureOverride);
                 if (!maxCheck.survives) return null;
 
-                let lo = lowDefSp, hi = highDefSp, minD = highDefSp;
+                let lo = lowSecSp, hi = highSecSp, minSec = highSecSp;
                 while (lo <= hi) {
                     const mid = Math.floor((lo + hi) / 2);
-                    const check = this.checkSurvives(target, user, move, category, 32, mid, targetSurvivable, isTargetTera, isUserTera, fieldArgs, natureOverride);
+                    const [hp, def] = packEvs(32, mid);
+                    const check = this.checkSurvives(target, user, move, category, hp, def, targetSurvivable, isTargetTera, isUserTera, fieldArgs, natureOverride);
                     if (check.survives) {
-                        minD = mid;
+                        minSec = mid;
                         hi = mid - 1;
                     } else {
                         lo = mid + 1;
                     }
                 }
-                const finalCheck = this.checkSurvives(target, user, move, category, 32, minD, targetSurvivable, isTargetTera, isUserTera, fieldArgs, natureOverride);
-                return { hp: 32, def: minD, total: 32 + minD, stat: finalCheck.defStat };
+                const [fhp, fdef] = packEvs(32, minSec);
+                const finalCheck = this.checkSurvives(target, user, move, category, fhp, fdef, targetSurvivable, isTargetTera, isUserTera, fieldArgs, natureOverride);
+                return { hp: fhp, def: fdef, total: fhp + fdef, stat: finalCheck.defStat };
             };
 
-            // ---- Stage 1: H-focused search with BD SP capped at 3 ----
-            const bdCaps = [0, 1, 2, 3]; // SP equivalents of [0, 8, 16, 24] EVs
-            for (const bd of bdCaps) {
-                const result = bsearchHP(bd);
+            // ---- Stage 1: primary-focused search with secondary SP capped at [0,1,2] ----
+            // 'hp' mode: cap BD at 2 (H振り). 'bd' mode: cap HP at 2 (BD振り).
+            const secondaryCaps = [0, 1, 2];
+            for (const sec of secondaryCaps) {
+                const result = bsearchPrimary(sec);
                 if (result) {
                     if (!efficientResult || result.total < efficientResult.total) {
                         efficientResult = result;
                     }
-                    // H-focused: prefer low BD
-                    if (!bestResult || result.total < bestResult.total || (result.total === bestResult.total && result.hp > bestResult.hp)) {
+                    // Prefer keeping the secondary stat low (high primary) on ties.
+                    const primaryOf = (c: Candidate) => mode === 'hp' ? c.hp : c.def;
+                    if (!bestResult || result.total < bestResult.total || (result.total === bestResult.total && primaryOf(result) > primaryOf(bestResult))) {
                         bestResult = result;
                     }
                 }
             }
 
-            // ---- Stage 2: H=32 SP fixed, BD 4-32 SP search ----
+            // ---- Stage 2: primary=32 SP fixed, secondary 3-32 SP search ----
             if (!bestResult) {
-                const result = bsearchDef(4, 32);
+                const result = bsearchSecondary(3, 32);
                 if (result) {
                     bestResult = result;
                     if (!efficientResult || result.total < efficientResult.total) {
@@ -285,7 +295,7 @@ export class LineExplorer {
                     stat: bestResult.stat,
                     nature: currentNature,
                     totalEvCost: bestResult.total,
-                    description: `Min SPs (HP-Biased): H${bestResult.hp} / ${defLabel}${bestResult.def} (Total: ${bestResult.total})`,
+                    description: `Min SPs (${mode === 'hp' ? 'HP-Biased' : 'BD-Biased'}): H${bestResult.hp} / ${defLabel}${bestResult.def} (Total: ${bestResult.total})`,
                     thresholdDesc: targetDesc,
                     efficientEvs: { hp: efficientResult.hp, [defKey]: efficientResult.def },
                     efficientTotal: efficientResult.total,

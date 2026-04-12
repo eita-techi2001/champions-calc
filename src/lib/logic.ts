@@ -1559,9 +1559,9 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
             const row: any = {
                 // Initial Default Values
                 '必要実数値': `H${hpVal}${defKey}${defVal}`,
-                '必要SP': '-',
-                '特化': '-', '結果2': '-',
-                '無補正32SP': '-', '結果3': '-',
+                '必要SP': '-', 'BD振り': '-',
+                '特化': '-', '結果2': '-', 'BD振り2': '-',
+                '無補正32SP': '-', '結果3': '-', 'BD振り3': '-',
 
                 // Values from Source
                 'HP実数': r['HP実数'],
@@ -1606,12 +1606,23 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                     // No changes needed
                 }
 
-                // Run Line Explorer
+                // Run Line Explorer (H振り mode: BD capped at 2)
                 const lineRes = explorer.findDefensiveLine(
                     tierAttacker, userPoke, move, category as 'Physical' | 'Special',
                     attackerScenario.isTera, userScenario.isTera,
-                    fieldArgs
+                    fieldArgs, 'hp'
                 );
+
+                // BD振り mode: only run if H-mode succeeded. If H-mode couldn't
+                // reach the threshold even with full investment, BD-only is
+                // also impossible — skip to save work.
+                const lineResBD = (lineRes && lineRes.success)
+                    ? explorer.findDefensiveLine(
+                        tierAttacker, userPoke, move, category as 'Physical' | 'Special',
+                        attackerScenario.isTera, userScenario.isTera,
+                        fieldArgs, 'bd'
+                    )
+                    : null;
 
                 if (lineRes) {
                     if (lineRes.thresholdDesc !== '確5以上') {
@@ -1699,26 +1710,48 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                         resStr = `${evStr} (${w})`;
                     }
 
+                    // Format BD振り result (SP values only, no threshold/RNG text)
+                    let bdStr: string;
+                    if (!lineRes.success) {
+                        // Mirror H-mode text when no investment is needed (e.g. 確5以上)
+                        bdStr = resStr;
+                    } else if (!lineResBD || !lineResBD.success) {
+                        bdStr = '無理';
+                    } else {
+                        const bdDisplayEvs = (useEfficient && lineResBD.efficientEvs) ? lineResBD.efficientEvs : lineResBD.evs;
+                        const bdParts: string[] = [];
+                        if ((bdDisplayEvs.hp ?? 0) > 0) bdParts.push(`H${bdDisplayEvs.hp}`);
+                        if ((bdDisplayEvs.def ?? 0) > 0) bdParts.push(`B${bdDisplayEvs.def}`);
+                        if ((bdDisplayEvs.spd ?? 0) > 0) bdParts.push(`D${bdDisplayEvs.spd}`);
+                        bdStr = bdParts.length > 0 ? bdParts.join(' ') : '無振り';
+                    }
+
                     // Map to new Columns based on Tier
                     if (tier.type === 'Registered') {
                         row['必要SP'] = resStr;
+                        row['BD振り'] = bdStr;
                     } else if (tier.type === 'Spec') {
                         row['特化'] = `${oppRealStat}${oppArrow}`;
                         row['結果2'] = resStr;
+                        row['BD振り2'] = bdStr;
                     } else if (tier.type === 'Semi') {
                         row['無補正32SP'] = `${oppRealStat}${oppArrow}`;
                         row['結果3'] = resStr;
+                        row['BD振り3'] = bdStr;
                     }
 
                 } else {
                     if (tier.type === 'Registered') {
                         row['必要SP'] = '無理';
+                        row['BD振り'] = '無理';
                     } else if (tier.type === 'Spec') {
                         row['特化'] = '-';
                         row['結果2'] = '無理';
+                        row['BD振り2'] = '無理';
                     } else if (tier.type === 'Semi') {
                         row['無補正32SP'] = '-';
                         row['結果3'] = '無理';
+                        row['BD振り3'] = '無理';
                     }
                 }
 

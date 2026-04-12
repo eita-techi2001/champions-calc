@@ -15,8 +15,8 @@ export const HEADERS_ATTACK = ['相手', '技', 'ダメージ', '確定数', '�
 export const HEADERS_DEF_PHYS = ['相手', '技', 'ダメージ', '確定数', '相手攻撃実数', 'HP実数', '防御実数', '自分持ち物', '場の状態'];
 export const HEADERS_DEF_SPEC = ['相手', '技', 'ダメージ', '確定数', '相手攻撃実数', 'HP実数', '特防実数', '自分持ち物', '場の状態'];
 export const HEADERS_OFF_LINE = ['必要実数値', '相手', '技', '必要SP', '自分持ち物', '相手HP', '相手耐久', 'H1', 'H32', 'HB/HD特化', '場の状態'];
-export const HEADERS_DEF_LINE_PHYS = ['必要実数値', '相手', '技', '必要SP', '自分持ち物', '特化', '結果2', '無補正32SP', '結果3', '場の状態'];
-export const HEADERS_DEF_LINE_SPEC = ['必要実数値', '相手', '技', '必要SP', '自分持ち物', '特化', '結果2', '無補正32SP', '結果3', '場の状態'];
+export const HEADERS_DEF_LINE_PHYS = ['必要実数値', '相手', '技', '必要SP', 'BD振り', '自分持ち物', '特化', '結果2', 'BD振り2', '無補正32SP', '結果3', 'BD振り3', '場の状態'];
+export const HEADERS_DEF_LINE_SPEC = ['必要実数値', '相手', '技', '必要SP', 'BD振り', '自分持ち物', '特化', '結果2', 'BD振り2', '無補正32SP', '結果3', 'BD振り3', '場の状態'];
 
 export const withRemarks = (headers: string[], showRemarks: boolean) =>
     showRemarks ? [...headers, '備考'] : headers;
