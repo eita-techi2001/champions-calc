@@ -17,6 +17,10 @@ export interface LineResult {
     efficientEvs?: { [key: string]: number };
     efficientTotal?: number;
     efficientStat?: number;
+    // True when the result is the "max-invest fallback" (H32 + defKey32 + positive nature)
+    // shown because the next guaranteed tier is unreachable. The thresholdDesc will be
+    // a 乱数N発 label in this case.
+    isMaxFallback?: boolean;
 }
 
 export class LineExplorer {
@@ -123,6 +127,22 @@ export class LineExplorer {
     //   Stage 2: H=252 fixed, binary search BD 16-252
     //   Stage 3: Nature boost + 252/252 check
     // -------------------------------------------------------------------------
+
+    // Classify defender's damage tier. Used for the max-invest fallback so we can
+    // report e.g. "乱数2発" when no EV spread reaches the next 確定 threshold.
+    // Ord: higher = better for defender (確1=1 < 乱数1発=2 < 確2=3 < 乱数2発=4 < ...).
+    private classifyTier(minDmg: number, maxDmg: number, hp: number): { tier: string; ord: number } {
+        if (maxDmg === 0 || maxDmg * 4 < hp) return { tier: '確5以上', ord: 100 };
+        for (let n = 1; n <= 4; n++) {
+            if (minDmg * n >= hp) {
+                return { tier: `確${n}`, ord: 2 * n - 1 };
+            }
+            if (maxDmg * n >= hp) {
+                return { tier: `乱数${n}発`, ord: 2 * n };
+            }
+        }
+        return { tier: '確5以上', ord: 100 };
+    }
 
     // Helper: check if a specific H/BD EV combo survives the target threshold
     private checkSurvives(
@@ -316,6 +336,39 @@ export class LineExplorer {
 
         if (res2 && res2.success) return res2;
         if (res2 && res2.thresholdDesc === '確5以上') return res2;
+
+        // Fallback: 次の確定閾値に届かないときだけ、最大特化(H32 / defKey=32 / 補正あり)
+        // の乱数状態を算出し、baseline より tier が改善していれば「H32 ??32 (乱数N発)」として返す。
+        // H振り mode のみで実行 — BD振り mode では別軸の答えにならないため省略。
+        if (mode === 'hp') {
+            const fallbackUser = JSON.parse(JSON.stringify(user));
+            fallbackUser.nature = positiveNature;
+            fallbackUser.evs.hp = 32;
+            fallbackUser.evs[defKey] = 32;
+            const fbRes = this.calc.calculateReceivedDamage(target, fallbackUser, move, isTargetTera, isUserTera, fieldArgs);
+            const [fbMin, fbMax] = fbRes.range();
+            const fbHP = fbRes.defender.stats.hp;
+            const fbTier = this.classifyTier(fbMin, fbMax, fbHP);
+            const baseTier = this.classifyTier(baselineRes.range()[0], baselineMaxDmg, baselineHP);
+
+            if (fbTier.ord > baseTier.ord) {
+                const defStat = fbRes.defender.stats[defKey];
+                const defLabel = defKey === 'def' ? 'B' : 'D';
+                return {
+                    success: true,
+                    evs: { hp: 32, [defKey]: 32 },
+                    stat: defStat,
+                    nature: positiveNature,
+                    totalEvCost: 64,
+                    description: `Max invest: H32 / ${defLabel}32`,
+                    thresholdDesc: fbTier.tier,
+                    efficientEvs: { hp: 32, [defKey]: 32 },
+                    efficientTotal: 64,
+                    efficientStat: defStat,
+                    isMaxFallback: true,
+                };
+            }
+        }
 
         return { success: false, evs: {}, description: 'Cannot reach next threshold', thresholdDesc: baselineDesc };
     }

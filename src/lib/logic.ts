@@ -1616,7 +1616,7 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                 // BD振り mode: only run if H-mode succeeded. If H-mode couldn't
                 // reach the threshold even with full investment, BD-only is
                 // also impossible — skip to save work.
-                const lineResBD = (lineRes && lineRes.success)
+                const lineResBD = (lineRes && lineRes.success && !lineRes.isMaxFallback)
                     ? explorer.findDefensiveLine(
                         tierAttacker, userPoke, move, category as 'Physical' | 'Special',
                         attackerScenario.isTera, userScenario.isTera,
@@ -1714,6 +1714,9 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                     let bdStr: string;
                     if (!lineRes.success) {
                         // Mirror H-mode text when no investment is needed (e.g. 確5以上)
+                        bdStr = resStr;
+                    } else if (lineRes.isMaxFallback) {
+                        // Max-invest fallback: no BD-biased alternative makes sense — mirror H-column.
                         bdStr = resStr;
                     } else if (!lineResBD || !lineResBD.success) {
                         bdStr = '無理';
