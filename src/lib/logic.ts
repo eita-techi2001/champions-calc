@@ -1561,8 +1561,9 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                 // Initial Default Values
                 '必要実数値': `H${hpVal}${defKey}${defVal}`,
                 '必要SP': '-', 'BD振り': '-',
-                '特化': '-', '結果2': '-', 'BD振り2': '-',
-                '無補正32SP': '-', '結果3': '-', 'BD振り3': '-',
+                '相手火力': '-',
+                '特化': '-', '特化BD振り': '-',
+                '無補正32SP': '-', '無補正32SPBD振り': '-',
 
                 // Values from Source
                 'HP実数': r['HP実数'],
@@ -1734,14 +1735,14 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                     if (tier.type === 'Registered') {
                         row['必要SP'] = resStr;
                         row['BD振り'] = bdStr;
+                        // 相手火力 = 登録値の相手A/C実数値（攻撃側の「相手耐久」と対応）
+                        row['相手火力'] = `${oppRealStat}${oppArrow}`;
                     } else if (tier.type === 'Spec') {
-                        row['特化'] = `${oppRealStat}${oppArrow}`;
-                        row['結果2'] = resStr;
-                        row['BD振り2'] = bdStr;
+                        row['特化'] = resStr;
+                        row['特化BD振り'] = bdStr;
                     } else if (tier.type === 'Semi') {
-                        row['無補正32SP'] = `${oppRealStat}${oppArrow}`;
-                        row['結果3'] = resStr;
-                        row['BD振り3'] = bdStr;
+                        row['無補正32SP'] = resStr;
+                        row['無補正32SPBD振り'] = bdStr;
                     }
 
                 } else {
@@ -1749,13 +1750,11 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                         row['必要SP'] = '無理';
                         row['BD振り'] = '無理';
                     } else if (tier.type === 'Spec') {
-                        row['特化'] = '-';
-                        row['結果2'] = '無理';
-                        row['BD振り2'] = '無理';
+                        row['特化'] = '無理';
+                        row['特化BD振り'] = '無理';
                     } else if (tier.type === 'Semi') {
-                        row['無補正32SP'] = '-';
-                        row['結果3'] = '無理';
-                        row['BD振り3'] = '無理';
+                        row['無補正32SP'] = '無理';
+                        row['無補正32SPBD振り'] = '無理';
                     }
                 }
 
@@ -1949,8 +1948,8 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
     // but multiple Attack Scenarios (e.g. user variants) might still yield similar Lines?
     // Actually, simple dedup is still good safe-guard.)
     // New Headers for Split Columns
-    const defLineHeadersPhys = ['必要実数値', '必要SP', '自分テラスタル', '相手', '相手テラスタル', '相手持ち物', '技', '場の状態', '特化', '結果2', '無補正32SP', '結果3'];
-    const defLineHeadersSpec = ['必要実数値', '必要SP', '自分テラスタル', '相手', '相手テラスタル', '相手持ち物', '技', '場の状態', '特化', '結果2', '無補正32SP', '結果3'];
+    const defLineHeadersPhys = ['必要実数値', '必要SP', '自分テラスタル', '相手', '相手テラスタル', '相手持ち物', '技', '場の状態', '相手火力', '特化', '無補正32SP'];
+    const defLineHeadersSpec = ['必要実数値', '必要SP', '自分テラスタル', '相手', '相手テラスタル', '相手持ち物', '技', '場の状態', '相手火力', '特化', '無補正32SP'];
 
     let physLineUnique = deduplicateResults(physDefLineResults, defLineHeadersPhys);
     let specLineUnique = deduplicateResults(specDefLineResults, defLineHeadersSpec);

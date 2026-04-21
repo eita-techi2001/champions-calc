@@ -14,7 +14,7 @@ type Entry =
     | { type: 'field'; label: string; value: string };
 
 const detectPattern = (row: any): Pattern => {
-    if ('結果2' in row || '結果3' in row) return 'defLine';
+    if ('相手火力' in row || '特化BD振り' in row || '無補正32SPBD振り' in row) return 'defLine';
     if ('H1' in row || 'H32' in row || 'HB/HD特化' in row) return 'offLine';
     if ('HP実数' in row) return 'defense';
     return 'attack';
@@ -64,12 +64,10 @@ const buildEntries = (row: any, pattern: Pattern): Entry[] => {
         return entries;
     }
 
-    // defLine — ティア別にセクション化
+    // defLine — ティア別にセクション化（攻撃ライン popup と同様、相手火力を一度だけ掲示）
     pushField(entries, row, '必要実数値');
     pushField(entries, row, '技');
-    pushField(entries, row, 'HP実数');
-    pushField(entries, row, '防御実数');
-    pushField(entries, row, '特防実数');
+    pushField(entries, row, '相手火力');
 
     // 登録値ティア
     const hasRegistered = isMeaningful(row['必要SP']) || isMeaningful(row['BD振り']);
@@ -80,21 +78,19 @@ const buildEntries = (row: any, pattern: Pattern): Entry[] => {
     }
 
     // 特化ティア
-    const hasSpec = isMeaningful(row['特化']) || isMeaningful(row['結果2']) || isMeaningful(row['BD振り2']);
+    const hasSpec = isMeaningful(row['特化']) || isMeaningful(row['特化BD振り']);
     if (hasSpec) {
         entries.push({ type: 'heading', text: '特化' });
-        pushField(entries, row, '特化', '攻撃実数');
-        pushField(entries, row, '結果2', 'H振り');
-        pushField(entries, row, 'BD振り2', 'BD振り');
+        pushField(entries, row, '特化', 'H振り');
+        pushField(entries, row, '特化BD振り', 'BD振り');
     }
 
     // 準特化(無補正32SP)ティア
-    const hasSemi = isMeaningful(row['無補正32SP']) || isMeaningful(row['結果3']) || isMeaningful(row['BD振り3']);
+    const hasSemi = isMeaningful(row['無補正32SP']) || isMeaningful(row['無補正32SPBD振り']);
     if (hasSemi) {
         entries.push({ type: 'heading', text: '準特化(無補正32SP)' });
-        pushField(entries, row, '無補正32SP', '攻撃実数');
-        pushField(entries, row, '結果3', 'H振り');
-        pushField(entries, row, 'BD振り3', 'BD振り');
+        pushField(entries, row, '無補正32SP', 'H振り');
+        pushField(entries, row, '無補正32SPBD振り', 'BD振り');
     }
 
     // フッター
