@@ -174,7 +174,8 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
     const gen = 9;
     const baseFieldArgs: any = {
         isSpreadDamage: globalField?.global?.isSpreadDamage ?? true,
-        multiHitCount: globalField?.global?.multiHitCount ?? 5
+        multiHitCount: globalField?.global?.multiHitCount ?? 5,
+        faintedTeammates: globalField?.global?.faintedTeammates ?? 0
     }; // Placeholder for future manual field config
 
     // Prepare Targets (Opponents)

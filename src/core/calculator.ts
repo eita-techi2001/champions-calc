@@ -193,6 +193,7 @@ export class DamageCalculator {
         isDynamax: boolean = false,
         isTera: boolean = false,
         useGen8: boolean = false,
+        alliesFainted?: number,
     ): Pokemon {
         const activeGen = useGen8 ? gen8 : gen9;
 
@@ -230,6 +231,12 @@ export class DamageCalculator {
         // Apply Dynamax: library doubles HP and applies correct item interactions
         if (isDynamax) {
             options.isDynamaxed = true;
+        }
+
+        // Supreme Overlord / Last Respects use the number of fainted teammates.
+        // smogon/calc reads this from attacker.alliesFainted for Supreme Overlord.
+        if (alliesFainted && alliesFainted > 0) {
+            options.alliesFainted = alliesFainted;
         }
 
         // Initialize overrides from config
@@ -297,22 +304,23 @@ export class DamageCalculator {
         moveName: string,
         isAttackerTera: boolean = false,
         isDefenderTera: boolean = false,
-        fieldOptions: Partial<Field> & { isSpreadDamage?: boolean; multiHitCount?: number } = {},
+        fieldOptions: Partial<Field> & { isSpreadDamage?: boolean; multiHitCount?: number; faintedTeammates?: number } = {},
         extraOptions?: { bpOverride?: number; isDynamaxed?: boolean },
     ) {
         const isDynamaxed = extraOptions?.isDynamaxed ?? false;
-        const bpOverride = extraOptions?.bpOverride;
+        let bpOverride = extraOptions?.bpOverride;
         const useGen8 = isDynamaxed;
         const activeGen = useGen8 ? gen8 : gen9;
+        const faintedTeammates = fieldOptions.faintedTeammates ?? 0;
 
-        const attacker = this.toCalcPokemon(attackerConfig, isDynamaxed, isAttackerTera, useGen8);
+        const attacker = this.toCalcPokemon(attackerConfig, isDynamaxed, isAttackerTera, useGen8, faintedTeammates);
 
         // Fix for Stellar Defense: Stellar type defensively retains original typing.
         const isDefenderStellar = isDefenderTera && defenderConfig.teraType === 'Stellar';
         const defender = this.toCalcPokemon(defenderConfig, false, isDefenderTera && !isDefenderStellar, useGen8);
 
         // Logic to Handle Spread Damage Rule
-        const { isSpreadDamage = true, multiHitCount = 5, ...realFieldOptions } = fieldOptions;
+        const { isSpreadDamage = true, multiHitCount = 5, faintedTeammates: _ft, ...realFieldOptions } = fieldOptions;
 
         // Check original move target and apply overrides
         let move = new Move(activeGen, moveName);
@@ -325,6 +333,12 @@ export class DamageCalculator {
         // Set hits for multi-hit moves (only for variable-range moves like Bullet Seed [2,5])
         if (multiHitCount && !FIXED_MULTIHIT_MOVES.has(moveName) && move.hits > 1) {
             moveOverrides.hits = multiHitCount;
+        }
+
+        // Last Respects: BP = 50 + 50 × 味方が倒された数 (smogon/calc doesn't scale it).
+        // Only applies when Z/Dynamax aren't already overriding BP.
+        if (moveName === 'Last Respects' && bpOverride === undefined && faintedTeammates > 0) {
+            bpOverride = 50 + 50 * faintedTeammates;
         }
 
         // BP override for Z-moves / Dynamax Max Moves (ensures correct per-base-move BP)
@@ -356,20 +370,21 @@ export class DamageCalculator {
         moveName: string,
         isAttackerTera: boolean = false,
         isDefenderTera: boolean = false,
-        fieldOptions: Partial<Field> & { isSpreadDamage?: boolean; multiHitCount?: number } = {},
+        fieldOptions: Partial<Field> & { isSpreadDamage?: boolean; multiHitCount?: number; faintedTeammates?: number } = {},
         isDefenderDynamaxed: boolean = false,
     ) {
         // When the user (defender) is Dynamaxed, use gen 8 so HP doubling and item interactions are correct
         const useGen8 = isDefenderDynamaxed;
         const activeGen = useGen8 ? gen8 : gen9;
+        const faintedTeammates = fieldOptions.faintedTeammates ?? 0;
 
-        const attacker = this.toCalcPokemon(attackerConfig, false, isAttackerTera, useGen8);
+        const attacker = this.toCalcPokemon(attackerConfig, false, isAttackerTera, useGen8, faintedTeammates);
 
         // Fix for Stellar Defense (User as Defender)
         const isDefenderStellar = isDefenderTera && defenderConfig.teraType === 'Stellar';
         const defender = this.toCalcPokemon(defenderConfig, isDefenderDynamaxed, isDefenderTera && !isDefenderStellar, useGen8);
 
-        const { isSpreadDamage = true, multiHitCount = 5, ...realFieldOptions } = fieldOptions;
+        const { isSpreadDamage = true, multiHitCount = 5, faintedTeammates: _ft, ...realFieldOptions } = fieldOptions;
 
         // Check original move target and apply overrides
         let move = new Move(activeGen, moveName);
@@ -382,6 +397,11 @@ export class DamageCalculator {
         // Set hits for multi-hit moves
         if (multiHitCount && !FIXED_MULTIHIT_MOVES.has(moveName) && move.hits > 1) {
             moveOverrides.hits = multiHitCount;
+        }
+
+        // Last Respects BP scaling (see calculateDamage for formula)
+        if (moveName === 'Last Respects' && faintedTeammates > 0) {
+            moveOverrides.basePower = 50 + 50 * faintedTeammates;
         }
 
         // Champions-new ability patches (attacker = meta opponent here)

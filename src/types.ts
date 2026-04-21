@@ -88,6 +88,7 @@ export interface GlobalFieldState {
         isAuraBreak: boolean;
         isSpreadDamage?: boolean; // Added for Toggle (Default true)
         multiHitCount?: number; // 連続攻撃回数 (Default 5)
+        faintedTeammates?: number; // 味方が倒された数 (0-3) — Last Respects / Supreme Overlord 用
     };
 }
 

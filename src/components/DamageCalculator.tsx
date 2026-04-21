@@ -275,7 +275,7 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
         terrain: 'None',
         userSide: { isReflect: false, isLightScreen: false, isFriendGuard: false, isHelpingHand: false },
         opponentSide: { isReflect: false, isLightScreen: false, isFriendGuard: false },
-        global: { isSwordOfRuin: false, isBeadsOfRuin: false, isTabletsOfRuin: false, isVesselOfRuin: false, isFairyAura: false, isDarkAura: false, isAuraBreak: false, isSpreadDamage: true }
+        global: { isSwordOfRuin: false, isBeadsOfRuin: false, isTabletsOfRuin: false, isVesselOfRuin: false, isFairyAura: false, isDarkAura: false, isAuraBreak: false, isSpreadDamage: true, faintedTeammates: 0 }
     });
 
     // Force re-render on mount
@@ -2069,6 +2069,21 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                                             <option value="5">5回 (スキルリンク)</option>
                                         </select>
                                     </div>
+                                    {/* Fainted Teammates (Last Respects / Supreme Overlord) */}
+                                    <div className="space-y-1 pt-1">
+                                        <h4 className="text-sm font-bold text-slate-500">ポケモンが倒された数</h4>
+                                        <select
+                                            value={globalField.global.faintedTeammates ?? 0}
+                                            onChange={(e) => setGlobalField({ ...globalField, global: { ...globalField.global, faintedTeammates: parseInt(e.target.value) } })}
+                                            className="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1.5 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
+                                            title="おはかまいり / そうだいしょう に反映"
+                                        >
+                                            <option value="0">0匹</option>
+                                            <option value="1">1匹</option>
+                                            <option value="2">2匹</option>
+                                            <option value="3">3匹</option>
+                                        </select>
+                                    </div>
                                 </div>
 
                                 {/* Ally Side */}
@@ -2172,18 +2187,7 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                                             <option value="inactive-only">未発動のみ (Inactive Only)</option>
                                         </select>
                                     </div>
-                                    <div className="flex-1 space-y-1">
-                                        <span className="text-xs text-gray-500">テラスタルの分岐</span>
-                                        <select
-                                            value={calcSettings.teraVariantMode}
-                                            onChange={(e) => setCalcSettings({ ...calcSettings, teraVariantMode: e.target.value as VariantFilterMode })}
-                                            className="w-full bg-white border border-slate-200 rounded px-2 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-emerald-500"
-                                        >
-                                            <option value="default">すべて (重複は省略)</option>
-                                            <option value="active-only">テラスタルのみ (Tera Only)</option>
-                                            <option value="inactive-only">テラスタルなし (No Tera)</option>
-                                        </select>
-                                    </div>
+                                    {/* テラスタルの分岐は m-a ルールでは不要のため非表示 */}
                                     <div className="flex-1 space-y-1">
                                         <span className="text-xs text-gray-500">その他</span>
                                         <div className="flex flex-col gap-2">
