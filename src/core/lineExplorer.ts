@@ -279,12 +279,46 @@ export class LineExplorer {
                 return { hp: fhp, def: fdef, total: fhp + fdef, stat: finalCheck.defStat };
             };
 
+            // Post-processing trim: shrink HP/Def SP by 1 as long as `survives` still holds.
+            // Covers a real gap in Stage 2 where primary is fixed at 32 — e.g. the Stage 2
+            // result H10 B32 can become H10 B31 if B32 and B31 produce identical damage
+            // (stat-floor quirk). Also safe for Stage 1 results (binary search is already
+            // minimal per fixed secondary, but applying trim handles any edge case).
+            const trimCandidate = (c: Candidate): Candidate => {
+                let cur = c;
+                while (true) {
+                    let changed = false;
+                    if (cur.hp > 0) {
+                        const chk = this.checkSurvives(
+                            target, user, move, category, cur.hp - 1, cur.def,
+                            targetSurvivable, isTargetTera, isUserTera, fieldArgs, natureOverride
+                        );
+                        if (chk.survives) {
+                            cur = { hp: cur.hp - 1, def: cur.def, total: cur.hp - 1 + cur.def, stat: chk.defStat };
+                            changed = true;
+                        }
+                    }
+                    if (cur.def > 0) {
+                        const chk = this.checkSurvives(
+                            target, user, move, category, cur.hp, cur.def - 1,
+                            targetSurvivable, isTargetTera, isUserTera, fieldArgs, natureOverride
+                        );
+                        if (chk.survives) {
+                            cur = { hp: cur.hp, def: cur.def - 1, total: cur.hp + cur.def - 1, stat: chk.defStat };
+                            changed = true;
+                        }
+                    }
+                    if (!changed) return cur;
+                }
+            };
+
             // ---- Stage 1: primary-focused search with secondary SP capped at [0,1,2] ----
             // 'hp' mode: cap BD at 2 (H振り). 'bd' mode: cap HP at 2 (BD振り).
             const secondaryCaps = [0, 1, 2];
             for (const sec of secondaryCaps) {
-                const result = bsearchPrimary(sec);
-                if (result) {
+                const raw = bsearchPrimary(sec);
+                if (raw) {
+                    const result = trimCandidate(raw);
                     if (!efficientResult || result.total < efficientResult.total) {
                         efficientResult = result;
                     }
@@ -298,8 +332,9 @@ export class LineExplorer {
 
             // ---- Stage 2: primary=32 SP fixed, secondary 3-32 SP search ----
             if (!bestResult) {
-                const result = bsearchSecondary(3, 32);
-                if (result) {
+                const raw = bsearchSecondary(3, 32);
+                if (raw) {
+                    const result = trimCandidate(raw);
                     bestResult = result;
                     if (!efficientResult || result.total < efficientResult.total) {
                         efficientResult = result;
