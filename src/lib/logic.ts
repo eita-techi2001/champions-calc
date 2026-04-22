@@ -1244,6 +1244,13 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                             fieldArgs.terrain = 'Grassy';
                         }
 
+                        // 自分側 ability variant の天候・フィールド (Drought/Grassy Surge/Orichalcum Pulse 等)
+                        // オフェンス側 (L663-666) と揃える。防御側にも影響するため必須。
+                        if (variant.forcedField) {
+                            if (!fieldArgs.weather && variant.forcedField.weather) fieldArgs.weather = variant.forcedField.weather;
+                            if (!fieldArgs.terrain && variant.forcedField.terrain) fieldArgs.terrain = variant.forcedField.terrain;
+                        }
+
                         let effectiveAttacker: any = effectiveAttackerBase; // Changed from attacker to effectiveAttackerBase
                         // Use variant-specific Intimidate flag
                         const isIntimidateActive = variant.forcedField?.isDefenderIntimidated || false;
@@ -1470,8 +1477,11 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                                 attackerTera: attackerScenario.isTera,
                                 formattedName: `${t(attacker.species)}${attacker.extraLabel || ''}`,
                                 // Context preservation for Line Calc
+                                // effectiveAttacker には Intimidate(自分特性) による atk-1、ランクからの
+                                // boosts、Paradox発動の overrides.abilityOn/boostedStat が適用済み。
+                                // Phase 3 (processDefensiveLines) でもこれらを保持するため別途保存。
                                 context: {
-                                    userPoke, attacker, move,
+                                    userPoke, attacker, effectiveAttacker, move,
                                     userScenario, attackerScenario,
                                     fieldArgs
                                 }
@@ -1535,11 +1545,14 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
 
             // Re-run the Line Calc finding using the exact scenario from dedup
             const { attacker, userPoke, move, attackerScenario, userScenario, fieldArgs } = ctx;
+            // effectiveAttacker は自分特性(Intimidate等)の相手への作用・ランク・Paradox状態が反映済み。
+            // 旧データ互換のため未保存なら raw attacker へフォールバック。
+            const activeAttacker = ctx.effectiveAttacker ?? attacker;
 
             if (move === 'Fake Out' || move === 'ねこだまし') continue;
 
             // Basic Check & Get Category
-            const dummyRes = calc.calculateDamage(attacker, userPoke, move, attackerScenario.isTera, userScenario.isTera, fieldArgs);
+            const dummyRes = calc.calculateDamage(activeAttacker, userPoke, move, attackerScenario.isTera, userScenario.isTera, fieldArgs);
             const category = dummyRes.move.category;
             if (category === 'Status') continue;
 
@@ -1587,8 +1600,9 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
             let hasMeaningfulResult = false;
 
             for (const tier of tiers) {
-                // Configure Attacker for Tier
-                const tierAttacker = JSON.parse(JSON.stringify(attacker));
+                // Configure Attacker for Tier (effectiveAttacker を起点にすることで
+                // 自分特性 Intimidate による相手 atk-1 や Paradox 発動状態を保持)
+                const tierAttacker = JSON.parse(JSON.stringify(activeAttacker));
                 // const tierLabel = tier.label; // Label no longer used in column
 
                 // Set Nature and EVs
