@@ -7,10 +7,11 @@ import { t, tType, translateText, toEnglish } from '@/core/translator';
 import { AbilityBranches } from '@/data/ability_branches';
 import { initializeBoxes, saveBoxes, getActiveBox, createBox, cloneBox, loadUserDefault, saveUserDefault } from '@/lib/storage';
 import { parsePokePaste, parseMultiplePokePaste, formatToPokePaste, formatMultipleToPokePaste } from '@/lib/pokepaste';
+import { downloadCsv, copyTsv } from '@/lib/csvExport';
 import {
     HEADERS_ATTACK, HEADERS_DEF_PHYS, HEADERS_DEF_SPEC,
     HEADERS_OFF_LINE, HEADERS_DEF_LINE_PHYS, HEADERS_DEF_LINE_SPEC,
-    withRemarks, extractOffensiveEV, extractDefensiveEV,
+    withRemarks, extractOffensiveRealStat, extractDefensiveRealStat,
     REFINED_ITEMS, Z_CRYSTAL_ITEMS,
     M_A_TOOL_ITEMS, M_A_BERRY_ITEMS, M_A_RESIST_BERRY_ITEMS, MEGA_STONE_PLACEHOLDER,
     RULE_BOX_MAP, RULE_LABELS, NATURE_MODIFIERS,
@@ -198,6 +199,7 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
     const [results, setResults] = useState<any>(null);
     const [error, setError] = useState<string | null>(null);
     const [activeTab, setActiveTab] = useState<'attack' | 'defense' | 'defenseLine' | 'offensiveLine'>('attack');
+    const [copyStatus, setCopyStatus] = useState<string>('');
     const [offLineSortOrder, setOffLineSortOrder] = useState<'default' | 'asc' | 'desc'>('default');
     const [defLinePhysSortOrder, setDefLinePhysSortOrder] = useState<'default' | 'asc' | 'desc'>('default');
     const [defLineSpecSortOrder, setDefLineSpecSortOrder] = useState<'default' | 'asc' | 'desc'>('default');
@@ -1003,31 +1005,33 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
     // ...
 
 
-    // Sorted line results
+    // Sorted line results — sort by 必要実数値 (real stat) instead of 必要SP since
+    // the SP column now mixes nature-boosted (↑) and neutral entries which can't
+    // be directly compared by SP alone.
     const sortedOffensiveLines = useMemo(() => {
         if (offLineSortOrder === 'default' || !results?.offensiveLine) return results?.offensiveLine || [];
         return [...results.offensiveLine].sort((a: any, b: any) => {
-            const evA = extractOffensiveEV(a['必要SP']);
-            const evB = extractOffensiveEV(b['必要SP']);
-            return offLineSortOrder === 'asc' ? evA - evB : evB - evA;
+            const sA = extractOffensiveRealStat(a['必要実数値']);
+            const sB = extractOffensiveRealStat(b['必要実数値']);
+            return offLineSortOrder === 'asc' ? sA - sB : sB - sA;
         });
     }, [results?.offensiveLine, offLineSortOrder]);
 
     const sortedDefLinePhys = useMemo(() => {
         if (defLinePhysSortOrder === 'default' || !results?.defenseLine?.physical) return results?.defenseLine?.physical || [];
         return [...results.defenseLine.physical].sort((a: any, b: any) => {
-            const evA = extractDefensiveEV(a['必要SP']);
-            const evB = extractDefensiveEV(b['必要SP']);
-            return defLinePhysSortOrder === 'asc' ? evA - evB : evB - evA;
+            const sA = extractDefensiveRealStat(a['必要実数値']);
+            const sB = extractDefensiveRealStat(b['必要実数値']);
+            return defLinePhysSortOrder === 'asc' ? sA - sB : sB - sA;
         });
     }, [results?.defenseLine?.physical, defLinePhysSortOrder]);
 
     const sortedDefLineSpec = useMemo(() => {
         if (defLineSpecSortOrder === 'default' || !results?.defenseLine?.special) return results?.defenseLine?.special || [];
         return [...results.defenseLine.special].sort((a: any, b: any) => {
-            const evA = extractDefensiveEV(a['必要SP']);
-            const evB = extractDefensiveEV(b['必要SP']);
-            return defLineSpecSortOrder === 'asc' ? evA - evB : evB - evA;
+            const sA = extractDefensiveRealStat(a['必要実数値']);
+            const sB = extractDefensiveRealStat(b['必要実数値']);
+            return defLineSpecSortOrder === 'asc' ? sA - sB : sB - sA;
         });
     }, [results?.defenseLine?.special, defLineSpecSortOrder]);
 
@@ -2254,8 +2258,21 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
 
             {/* Results Section */}
             {
-                results && (
+                results && (() => {
+                    const doCopy = async (sections: any[]) => {
+                        const ok = await copyTsv(sections);
+                        setCopyStatus(ok ? 'コピーしました' : 'コピー失敗');
+                        setTimeout(() => setCopyStatus(''), 1500);
+                    };
+                    const doDownload = (filename: string, sections: any[]) => {
+                        downloadCsv(filename, sections);
+                    };
+
+                    return (
                     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                        {copyStatus && (
+                            <div className="text-xs text-emerald-600 text-right">{copyStatus}</div>
+                        )}
                         {/* Tabs */}
                         <div className="flex space-x-1 rounded-xl bg-slate-100 p-1 border border-slate-200">
                             {(['attack', 'defense', 'offensiveLine', 'defenseLine'] as const).map((tab) => (
@@ -2276,22 +2293,94 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                         <div className="bg-white rounded-2xl p-6 border border-slate-200 overflow-hidden shadow-sm">
                             <div className="overflow-x-auto min-w-full">
                                 {activeTab === 'attack' && (
-                                    <ResultsTable
-                                        headers={withRemarks(HEADERS_ATTACK, calcSettings.showRemarks || false)}
-                                        rows={results.attack}
-                                    />
+                                    <div>
+                                        <div className="flex justify-end gap-2 mb-2">
+                                            <button
+                                                type="button"
+                                                onClick={() => doCopy([{
+                                                    headers: withRemarks(HEADERS_ATTACK, calcSettings.showRemarks || false),
+                                                    rows: results.attack || [],
+                                                }])}
+                                                className="px-2 py-1 text-xs bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50"
+                                            >
+                                                コピー (スプシ用)
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => doDownload('attack.csv', [{
+                                                    headers: withRemarks(HEADERS_ATTACK, calcSettings.showRemarks || false),
+                                                    rows: results.attack || [],
+                                                }])}
+                                                className="px-2 py-1 text-xs bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50"
+                                            >
+                                                CSV出力
+                                            </button>
+                                        </div>
+                                        <ResultsTable
+                                            headers={withRemarks(HEADERS_ATTACK, calcSettings.showRemarks || false)}
+                                            rows={results.attack}
+                                        />
+                                    </div>
                                 )}
                                 {activeTab === 'defense' && (
                                     <div className="space-y-8">
                                         <div>
-                                            <h3 className="text-xl font-bold text-gray-800 mb-4 px-2 border-l-4 border-slate-400">物理</h3>
+                                            <div className="flex items-center justify-between mb-4">
+                                                <h3 className="text-xl font-bold text-gray-800 px-2 border-l-4 border-slate-400">物理</h3>
+                                                <div className="flex gap-2">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => doCopy([{
+                                                            headers: withRemarks(HEADERS_DEF_PHYS, calcSettings.showRemarks || false),
+                                                            rows: results.defense?.physical || [],
+                                                        }])}
+                                                        className="px-2 py-1 text-xs bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50"
+                                                    >
+                                                        コピー (スプシ用)
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => doDownload('defense_physical.csv', [{
+                                                            headers: withRemarks(HEADERS_DEF_PHYS, calcSettings.showRemarks || false),
+                                                            rows: results.defense?.physical || [],
+                                                        }])}
+                                                        className="px-2 py-1 text-xs bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50"
+                                                    >
+                                                        CSV出力
+                                                    </button>
+                                                </div>
+                                            </div>
                                             <ResultsTable
                                                 headers={withRemarks(HEADERS_DEF_PHYS, calcSettings.showRemarks || false)}
                                                 rows={results.defense.physical}
                                             />
                                         </div>
                                         <div>
-                                            <h3 className="text-xl font-bold text-gray-800 mb-4 px-2 border-l-4 border-slate-400">特殊</h3>
+                                            <div className="flex items-center justify-between mb-4">
+                                                <h3 className="text-xl font-bold text-gray-800 px-2 border-l-4 border-slate-400">特殊</h3>
+                                                <div className="flex gap-2">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => doCopy([{
+                                                            headers: withRemarks(HEADERS_DEF_SPEC, calcSettings.showRemarks || false),
+                                                            rows: results.defense?.special || [],
+                                                        }])}
+                                                        className="px-2 py-1 text-xs bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50"
+                                                    >
+                                                        コピー (スプシ用)
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => doDownload('defense_special.csv', [{
+                                                            headers: withRemarks(HEADERS_DEF_SPEC, calcSettings.showRemarks || false),
+                                                            rows: results.defense?.special || [],
+                                                        }])}
+                                                        className="px-2 py-1 text-xs bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50"
+                                                    >
+                                                        CSV出力
+                                                    </button>
+                                                </div>
+                                            </div>
                                             <ResultsTable
                                                 headers={withRemarks(HEADERS_DEF_SPEC, calcSettings.showRemarks || false)}
                                                 rows={results.defense.special}
@@ -2309,12 +2398,34 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                                                 className="px-2 py-1 text-sm bg-white border border-slate-200 rounded text-gray-600"
                                             >
                                                 <option value="default">デフォルト</option>
-                                                <option value="asc">必要SPが少ない順</option>
-                                                <option value="desc">必要SPが多い順</option>
+                                                <option value="asc">実数値が小さい順</option>
+                                                <option value="desc">実数値が大きい順</option>
                                             </select>
+                                            <div className="ml-auto flex gap-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => doCopy([{
+                                                        headers: withRemarks(HEADERS_OFF_LINE, calcSettings.showRemarks || false),
+                                                        rows: sortedOffensiveLines || [],
+                                                    }])}
+                                                    className="px-2 py-1 text-xs bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50"
+                                                >
+                                                    コピー (スプシ用)
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => doDownload('offensive_line.csv', [{
+                                                        headers: withRemarks(HEADERS_OFF_LINE, calcSettings.showRemarks || false),
+                                                        rows: sortedOffensiveLines || [],
+                                                    }])}
+                                                    className="px-2 py-1 text-xs bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50"
+                                                >
+                                                    CSV出力
+                                                </button>
+                                            </div>
                                         </div>
                                         <p className="text-sm text-slate-500 mb-4 ml-2">
-                                            必要なSP (性格補正が必要な場合は補正後の値を表示 / 例: (Bold) 16)
+                                            必要なSP (例: 確1: C32↑ / 確2: A24 / ↑ は性格補正)
                                         </p>
                                         <ResultsTable
                                             headers={withRemarks(HEADERS_OFF_LINE, calcSettings.showRemarks || false)}
@@ -2333,9 +2444,31 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                                                     className="px-2 py-1 text-sm bg-white border border-slate-200 rounded text-gray-600"
                                                 >
                                                     <option value="default">デフォルト</option>
-                                                    <option value="asc">必要SPが少ない順</option>
-                                                    <option value="desc">必要SPが多い順</option>
+                                                    <option value="asc">実数値が小さい順</option>
+                                                    <option value="desc">実数値が大きい順</option>
                                                 </select>
+                                                <div className="ml-auto flex gap-2">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => doCopy([{
+                                                            headers: withRemarks(HEADERS_DEF_LINE_PHYS, calcSettings.showRemarks || false),
+                                                            rows: sortedDefLinePhys || [],
+                                                        }])}
+                                                        className="px-2 py-1 text-xs bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50"
+                                                    >
+                                                        コピー (スプシ用)
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => doDownload('defense_line_physical.csv', [{
+                                                            headers: withRemarks(HEADERS_DEF_LINE_PHYS, calcSettings.showRemarks || false),
+                                                            rows: sortedDefLinePhys || [],
+                                                        }])}
+                                                        className="px-2 py-1 text-xs bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50"
+                                                    >
+                                                        CSV出力
+                                                    </button>
+                                                </div>
                                             </div>
                                             <ResultsTable
                                                 headers={withRemarks(HEADERS_DEF_LINE_PHYS, calcSettings.showRemarks || false)}
@@ -2352,9 +2485,31 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                                                     className="px-2 py-1 text-sm bg-white border border-slate-200 rounded text-gray-600"
                                                 >
                                                     <option value="default">デフォルト</option>
-                                                    <option value="asc">必要SPが少ない順</option>
-                                                    <option value="desc">必要SPが多い順</option>
+                                                    <option value="asc">実数値が小さい順</option>
+                                                    <option value="desc">実数値が大きい順</option>
                                                 </select>
+                                                <div className="ml-auto flex gap-2">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => doCopy([{
+                                                            headers: withRemarks(HEADERS_DEF_LINE_SPEC, calcSettings.showRemarks || false),
+                                                            rows: sortedDefLineSpec || [],
+                                                        }])}
+                                                        className="px-2 py-1 text-xs bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50"
+                                                    >
+                                                        コピー (スプシ用)
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => doDownload('defense_line_special.csv', [{
+                                                            headers: withRemarks(HEADERS_DEF_LINE_SPEC, calcSettings.showRemarks || false),
+                                                            rows: sortedDefLineSpec || [],
+                                                        }])}
+                                                        className="px-2 py-1 text-xs bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50"
+                                                    >
+                                                        CSV出力
+                                                    </button>
+                                                </div>
                                             </div>
                                             <ResultsTable
                                                 headers={withRemarks(HEADERS_DEF_LINE_SPEC, calcSettings.showRemarks || false)}
@@ -2367,7 +2522,8 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                             </div>
                         </div>
                     </div>
-                )
+                    );
+                })()
             }
 
             {/* Create Box Modal */}

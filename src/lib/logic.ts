@@ -1705,10 +1705,13 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                     }
 
 
-                    const oppRealStat = calcRealStatWithBase(baseStatVal, tierAttacker.evs[statKey], 31, oppNatureMult, false);
+                    const oppSp = tierAttacker.evs[statKey] || 0;
+                    const oppRealStat = calcRealStatWithBase(baseStatVal, oppSp, 31, oppNatureMult, false);
                     let oppArrow = '';
                     if (oppNatureMult > 1.0) oppArrow = '↑';
                     else if (oppNatureMult < 1.0) oppArrow = '↓';
+                    const oppStatLabel = statKey === 'atk' ? 'A' : 'C';
+                    const oppPowerStr = `${oppRealStat}(${oppStatLabel}${oppSp}${oppArrow})`;
 
                     let resStr = '';
                     if (!lineRes.success && lineRes['thresholdDesc']) {
@@ -1749,8 +1752,9 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                     if (tier.type === 'Registered') {
                         row['必要SP'] = resStr;
                         row['BD振り'] = bdStr;
-                        // 相手火力 = 登録値の相手A/C実数値（攻撃側の「相手耐久」と対応）
-                        row['相手火力'] = `${oppRealStat}${oppArrow}`;
+                        // 相手火力 = 登録値の相手A/C実数値 + SP表記（攻撃側の「相手耐久」と対応）
+                        // 例: "205(C32↑)" — 実数値の後ろに SP と性格補正矢印
+                        row['相手火力'] = oppPowerStr;
                     } else if (tier.type === 'Spec') {
                         row['特化'] = resStr;
                         row['特化BD振り'] = bdStr;
@@ -1840,10 +1844,9 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                 if (res.success) {
                     const koNum = th === 'OHKO' ? 1 : th[0];
                     const usedBoostedNature = !!res.nature; // nature is set when Adamant/Modest was needed
-                    const natureSymbol = usedBoostedNature
-                        ? (category === 'Physical' ? 'A↑ ' : 'C↑ ')
-                        : '';
-                    tierResults[tier.label] = `確${koNum}: ${natureSymbol}${statLabel}${res.evs[sKey]}`;
+                    const arrow = usedBoostedNature ? '↑' : '';
+                    // Compact form: "確1: C32↑" (was "確1: C↑ C32")
+                    tierResults[tier.label] = `確${koNum}: ${statLabel}${res.evs[sKey]}${arrow}`;
                     foundLine = true;
 
                     if (tier.label === '登録値' && res.stat) {
@@ -1869,7 +1872,7 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
         const getBestResult = (targetConfig: any) => {
             const bestUser = JSON.parse(JSON.stringify(userPoke));
             const bestNature = category === 'Physical' ? 'Adamant' : 'Modest';
-            const natureSymbol = category === 'Physical' ? 'A↑' : 'C↑';
+            const statLabel = category === 'Physical' ? 'A' : 'C';
             bestUser.nature = bestNature;
             const statKey = category === 'Physical' ? 'atk' : 'spa';
             bestUser.evs[statKey] = 32; // Max SP in Champions
@@ -1879,18 +1882,21 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
             const maxDmg = range[1];
             const targetHP = res.defender.stats.hp;
 
+            // Compact form: "確1: C32↑"
+            const max = `${statLabel}32↑`;
+
             // Guaranteed Check
-            if (minDmg >= targetHP) return { ko: 1, desc: `確1: ${natureSymbol} 32SP`, display: true };
-            if (minDmg * 2 >= targetHP) return { ko: 2, desc: `確2: ${natureSymbol} 32SP`, display: true };
-            if (minDmg * 3 >= targetHP) return { ko: 3, desc: `確3: ${natureSymbol} 32SP`, display: true };
-            if (minDmg * 4 >= targetHP) return { ko: 4, desc: `確4: ${natureSymbol} 32SP`, display: true };
+            if (minDmg >= targetHP) return { ko: 1, desc: `確1: ${max}`, display: true };
+            if (minDmg * 2 >= targetHP) return { ko: 2, desc: `確2: ${max}`, display: true };
+            if (minDmg * 3 >= targetHP) return { ko: 3, desc: `確3: ${max}`, display: true };
+            if (minDmg * 4 >= targetHP) return { ko: 4, desc: `確4: ${max}`, display: true };
 
             // Start Probabilistic Check (Random)
             // If Max roll can kill in X hits
-            if (maxDmg >= targetHP) return { ko: 1, desc: `乱数1発: ${natureSymbol} 32SP`, display: true };
-            if (maxDmg * 2 >= targetHP) return { ko: 2, desc: `乱数2発: ${natureSymbol} 32SP`, display: true };
-            if (maxDmg * 3 >= targetHP) return { ko: 3, desc: `乱数3発: ${natureSymbol} 32SP`, display: true };
-            if (maxDmg * 4 >= targetHP) return { ko: 4, desc: `乱数4発: ${natureSymbol} 32SP`, display: true };
+            if (maxDmg >= targetHP) return { ko: 1, desc: `乱数1発: ${max}`, display: true };
+            if (maxDmg * 2 >= targetHP) return { ko: 2, desc: `乱数2発: ${max}`, display: true };
+            if (maxDmg * 3 >= targetHP) return { ko: 3, desc: `乱数3発: ${max}`, display: true };
+            if (maxDmg * 4 >= targetHP) return { ko: 4, desc: `乱数4発: ${max}`, display: true };
 
             return { ko: 5, desc: '無理', display: false };
         };

@@ -39,6 +39,29 @@ export function extractDefensiveEV(str: string): number {
     return total;
 }
 
+// 必要実数値 column extractors — used for sorting after we moved away from
+// SP-based sorting (SP表記に↑が入ると直感的に並べにくいため).
+//
+// Offensive 必要実数値 format: "183" or "183(+1)" (with rank modifier).
+//   → parse the first integer.
+export function extractOffensiveRealStat(str: string): number {
+    if (!str || str === '-') return Infinity;
+    const m = str.match(/(\d+)/);
+    return m ? parseInt(m[1], 10) : Infinity;
+}
+
+// Defensive 必要実数値 format: "H{hp}B{def}" or "H{hp}D{spd}" (optionally
+// followed by ↑ from nature). Sort by physical/special bulk = HP × Def/SpD.
+export function extractDefensiveRealStat(str: string): number {
+    if (!str || str === '-' || str === '無理') return Infinity;
+    const hp = str.match(/H(\d+)/);
+    const bd = str.match(/[BD](\d+)/);
+    if (hp && bd) return parseInt(hp[1], 10) * parseInt(bd[1], 10);
+    if (hp) return parseInt(hp[1], 10);
+    if (bd) return parseInt(bd[1], 10);
+    return Infinity;
+}
+
 export const REFINED_ITEMS = [
     '',
     'Choice Band', 'Choice Specs', 'Wise Glasses', 'Muscle Band',
