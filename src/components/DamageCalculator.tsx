@@ -48,6 +48,8 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
     const [allSpeciesList, setAllSpeciesList] = useState<string[]>([]);
     const [maSpeciesList, setMaSpeciesList] = useState<string[]>([]);
     const [filterText, setFilterText] = useState<string>('');
+    const [draggedGroupKey, setDraggedGroupKey] = useState<string | null>(null);
+    const [dropTargetGroupKey, setDropTargetGroupKey] = useState<string | null>(null);
     const [calcSettings, setCalcSettings] = useState<CalculationSettings>({ abilityVariantMode: 'default', teraVariantMode: 'default' });
     const [showBoxManager, setShowBoxManager] = useState(false);
     const [importModalOpen, setImportModalOpen] = useState(false);
@@ -709,6 +711,31 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
             boxes: boxesState.boxes.map(box =>
                 box.id === editingBoxId
                     ? { ...box, opponents: box.opponents.filter((o: any) => !groupIds.includes(o.id)) }
+                    : box
+            )
+        });
+    };
+
+    // Reorder opponents by moving all items of `fromKey` group to the position of `toKey` group.
+    // Group key matches the dedup logic used in the list rendering.
+    const getOpponentGroupKey = (o: any): string =>
+        o.groupId || `${o.species}|${o.ability}|${o.item}`;
+
+    const handleReorderOpponents = (fromKey: string, toKey: string) => {
+        if (!boxesState || !editingBox || fromKey === toKey) return;
+        const opps = editingBox.opponents as any[];
+        const sourceItems = opps.filter(o => getOpponentGroupKey(o) === fromKey);
+        if (sourceItems.length === 0) return;
+        const remaining = opps.filter(o => getOpponentGroupKey(o) !== fromKey);
+        const targetIdx = remaining.findIndex(o => getOpponentGroupKey(o) === toKey);
+        if (targetIdx < 0) return;
+        const reordered = [...remaining.slice(0, targetIdx), ...sourceItems, ...remaining.slice(targetIdx)];
+        const editingBoxId = editingBox.id;
+        setBoxesState({
+            ...boxesState,
+            boxes: boxesState.boxes.map(box =>
+                box.id === editingBoxId
+                    ? { ...box, opponents: reordered as any }
                     : box
             )
         });
@@ -1940,10 +1967,41 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                                         .map(o => {
                                             const groupIds = getVariantGroupIds(o.id);
                                             const isExcluded = groupIds.some(id => editingExcludedIds.includes(id));
+                                            const groupKey = getOpponentGroupKey(o);
+                                            const isDragging = draggedGroupKey === groupKey;
+                                            const isDropTarget = dropTargetGroupKey === groupKey && draggedGroupKey !== null && draggedGroupKey !== groupKey;
                                             return (
                                                 <div
                                                     key={o.id}
-                                                    className={`p-3 rounded-lg border transition-all duration-200 flex items-center justify-between group ${isExcluded ? 'bg-slate-50 border-slate-200 text-slate-400' : 'bg-white border-slate-300 text-slate-800'}`}
+                                                    draggable
+                                                    onDragStart={(e) => {
+                                                        setDraggedGroupKey(groupKey);
+                                                        e.dataTransfer.effectAllowed = 'move';
+                                                    }}
+                                                    onDragOver={(e) => {
+                                                        if (!draggedGroupKey || draggedGroupKey === groupKey) return;
+                                                        e.preventDefault();
+                                                        e.dataTransfer.dropEffect = 'move';
+                                                        if (dropTargetGroupKey !== groupKey) setDropTargetGroupKey(groupKey);
+                                                    }}
+                                                    onDragLeave={(e) => {
+                                                        const next = e.relatedTarget as Node | null;
+                                                        if (next && (e.currentTarget as Node).contains(next)) return;
+                                                        if (dropTargetGroupKey === groupKey) setDropTargetGroupKey(null);
+                                                    }}
+                                                    onDrop={(e) => {
+                                                        e.preventDefault();
+                                                        if (draggedGroupKey && draggedGroupKey !== groupKey) {
+                                                            handleReorderOpponents(draggedGroupKey, groupKey);
+                                                        }
+                                                        setDraggedGroupKey(null);
+                                                        setDropTargetGroupKey(null);
+                                                    }}
+                                                    onDragEnd={() => {
+                                                        setDraggedGroupKey(null);
+                                                        setDropTargetGroupKey(null);
+                                                    }}
+                                                    className={`p-3 rounded-lg border transition-all duration-200 flex items-center justify-between group cursor-grab active:cursor-grabbing ${isExcluded ? 'bg-slate-50 border-slate-200 text-slate-400' : 'bg-white border-slate-300 text-slate-800'} ${isDragging ? 'opacity-40' : ''} ${isDropTarget ? 'ring-2 ring-emerald-500 ring-offset-1' : ''}`}
                                                 >
                                                     <div className="flex items-center gap-3 overflow-hidden cursor-pointer flex-grow"
                                                         onClick={() => {
