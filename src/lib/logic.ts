@@ -40,6 +40,65 @@ function getChampionsTypeLabel(result: any): string {
     }
 }
 
+// Returns Japanese labels for abilities that are actively boosting/reducing the damage
+// number for this specific row. Conditions are checked so the label only appears when
+// the ability is actually "triggered" (e.g. STAB match for Adaptability, contact for
+// Tough Claws, abilityOn for pinch abilities like Blaze).
+function getActiveAbilityLabels(opts: {
+    atkAbility?: string;
+    defAbility?: string;
+    move: any;
+    attackerTypes: string[];
+    attackerStatus?: string;
+    attackerAbilityOn?: boolean;
+    isAttackerOpponent?: boolean;
+}): string[] {
+    const { atkAbility = '', defAbility = '', move, attackerTypes, attackerStatus, attackerAbilityOn, isAttackerOpponent } = opts;
+    const out: string[] = [];
+    const moveType = move?.type;
+    const flags = move?.flags || {};
+    const cat = move?.category;
+    const prefix = isAttackerOpponent ? '相手' : '';
+
+    const triggers: Array<[string, boolean]> = [
+        ['Adaptability', !!moveType && attackerTypes.includes(moveType)],
+        ['Tough Claws', !!flags.contact],
+        ['Iron Fist', !!flags.punch],
+        ['Strong Jaw', !!flags.bite],
+        ['Mega Launcher', !!flags.pulse],
+        ['Sharpness', !!flags.slicing],
+        ['Punk Rock', !!flags.sound],
+        ['Reckless', (!!move?.recoil || !!move?.hasCrashDamage || !!move?.mindBlownRecoil) && !move?.struggleRecoil],
+        ['Sheer Force', !!move?.secondaries],
+        ['Huge Power', cat === 'Physical'],
+        ['Pure Power', cat === 'Physical'],
+        ['Blaze', !!attackerAbilityOn && moveType === 'Fire'],
+        ['Torrent', !!attackerAbilityOn && moveType === 'Water'],
+        ['Overgrow', !!attackerAbilityOn && moveType === 'Grass'],
+        ['Swarm', !!attackerAbilityOn && moveType === 'Bug'],
+        ['Guts', (!!attackerAbilityOn || !!attackerStatus) && cat === 'Physical'],
+        ['Flare Boost', (!!attackerAbilityOn || attackerStatus === 'brn') && cat === 'Special'],
+        ['Toxic Boost', (!!attackerAbilityOn || attackerStatus === 'psn' || attackerStatus === 'tox') && cat === 'Physical'],
+    ];
+    for (const [ability, active] of triggers) {
+        if (atkAbility === ability && active) out.push(prefix + t(ability));
+    }
+
+    // Aura abilities act on either side, affecting the move's type globally.
+    const checkAura = (auraName: string, type: string) => {
+        if (moveType !== type) return;
+        if (atkAbility !== auraName && defAbility !== auraName) return;
+        out.push(t(auraName));
+        if (atkAbility === 'Aura Break' || defAbility === 'Aura Break') {
+            out.push(t('Aura Break'));
+        }
+    };
+    checkAura('Fairy Aura', 'Fairy');
+    checkAura('Dark Aura', 'Dark');
+
+    return out;
+}
+
 // Helper: Calculate Level 50 Stat - Champions SP system (evs field stores SP 0-32, IV always 31)
 function calcRealStatWithBase(base: number, sp: number, iv: number = 31, natureMult: number = 1.0, isHp: boolean = false): number {
     // Champions: SP×8 = EV, EV/4 = SP×2 for the stat formula
@@ -142,7 +201,7 @@ export function filterRedundantSameResult(results: any[]): any[] {
                 sameResultRows.sort((a, b) => {
                     const getPenalty = (row: any) => {
                         let penalty = 0;
-                        if (row['場の状態'] && row['場の状態'] !== '-') penalty += 1000;
+                        if (row['特性'] && row['特性'] !== '-') penalty += 1000;
                         if (row['自分テラスタル'] && row['自分テラスタル'] !== '-') penalty += 500;
                         if (row['相手テラスタル'] && row['相手テラスタル'] !== '-') penalty += 100;
                         const priorityOrder = ['(特化)', '(準特化)', '(1SP振り)', ''];
@@ -1028,6 +1087,18 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                                 parts.push(`相手${statToBoostLabel[defBoost]}ブースト`);
                             }
 
+                            // Damage-affecting abilities (active triggers only)
+                            const abilityLabels = getActiveAbilityLabels({
+                                atkAbility: result.attacker.ability,
+                                defAbility: result.defender.ability,
+                                move: result.move,
+                                attackerTypes: (result.attacker.types as unknown as string[]) || [],
+                                attackerStatus: result.attacker.status || undefined,
+                                attackerAbilityOn: !!result.attacker.abilityOn,
+                                isAttackerOpponent: false,
+                            });
+                            parts.push(...abilityLabels);
+
                             return parts.length > 0 ? parts.join(', ') : '-';
                         };
 
@@ -1074,7 +1145,7 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                             })(),
                             'ダメージ': damageDisplay,
                             '確定数': killDesc,
-                            '場の状態': formatVal(fieldState),
+                            '特性': formatVal(fieldState),
                             '備考': defender.remarks || '',
                             // Hidden Metadata
                             // Hidden Metadata for Deduplication & Reconstruction
@@ -1157,7 +1228,7 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                                     })(),
                                     'ダメージ': zDmgDisplay,
                                     '確定数': zKillDesc,
-                                    '場の状態': formatVal(fieldState),
+                                    '特性': formatVal(fieldState),
                                     '備考': defender.remarks || '',
                                     '_meta': {
                                         minDmg: zMin, maxDmg: zMax,
@@ -1411,6 +1482,18 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                                 parts.push(`相手${statToBoostLabel[atkBoost]}ブースト`);
                             }
 
+                            // Damage-affecting abilities (active triggers only)
+                            const abilityLabels = getActiveAbilityLabels({
+                                atkAbility: result.attacker.ability,
+                                defAbility: result.defender.ability,
+                                move: result.move,
+                                attackerTypes: (result.attacker.types as unknown as string[]) || [],
+                                attackerStatus: result.attacker.status || undefined,
+                                attackerAbilityOn: !!result.attacker.abilityOn,
+                                isAttackerOpponent: true,
+                            });
+                            parts.push(...abilityLabels);
+
                             return parts.length > 0 ? parts.join(', ') : '-';
                         };
 
@@ -1438,7 +1521,7 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                             '相手テラスタル': getTeraDisplay(attackerScenario.label),
                             '相手持ち物': formatVal(t(attacker.item)),
                             '技': moveNameDisplay,
-                            '場の状態': formatVal(fieldState),
+                            '特性': formatVal(fieldState),
                             '相手攻撃実数': (() => {
                                 // Get base stats for attacker species
                                 const dummyAttacker = new (calcLib.Pokemon)(calcLib.Generations.get(gen), attacker.species);
@@ -1588,7 +1671,7 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                 '相手テラスタル': r['相手テラスタル'],
                 '相手持ち物': r['相手持ち物'],
                 '技': r['技'],
-                '場の状態': r['場の状態'],
+                '特性': r['特性'],
                 '備考': r['備考'] || '',
                 '_meta': r['_meta'] // Ensure meta is passed for icons
             };
@@ -1951,13 +2034,12 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                 '相手特性': r['相手特性'],
                 '相手テラスタル': r['相手テラスタル'],
                 '相手持ち物': r['相手持ち物'],
-                '相手HP': r['相手HP'],
-                '相手耐久': category === 'Physical' ? `B${dummyRes.defender.stats.def}` : `D${dummyRes.defender.stats.spd}`,
+                '相手耐久': `${r['相手HP']}-${category === 'Physical' ? dummyRes.defender.stats.def : dummyRes.defender.stats.spd}`,
                 '必要SP': tierResults['登録値'],
                 'H1': tierResults['H1'],
                 'H32': tierResults['H32'],
                 'HB/HD特化': tierResults['HB/HD特化'],
-                '場の状態': r['場の状態'],
+                '特性': r['特性'],
                 '備考': r['備考'] || '',
                 '_meta': r['_meta'] // Add meta for icons
             });
@@ -1968,8 +2050,8 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
     // but multiple Attack Scenarios (e.g. user variants) might still yield similar Lines?
     // Actually, simple dedup is still good safe-guard.)
     // New Headers for Split Columns
-    const defLineHeadersPhys = ['必要実数値', '必要SP', '自分テラスタル', '相手', '相手テラスタル', '相手持ち物', '技', '場の状態', '相手火力', '特化', '無補正32SP'];
-    const defLineHeadersSpec = ['必要実数値', '必要SP', '自分テラスタル', '相手', '相手テラスタル', '相手持ち物', '技', '場の状態', '相手火力', '特化', '無補正32SP'];
+    const defLineHeadersPhys = ['必要実数値', '必要SP', '自分テラスタル', '相手', '相手テラスタル', '相手持ち物', '技', '特性', '相手火力', '特化', '無補正32SP'];
+    const defLineHeadersSpec = ['必要実数値', '必要SP', '自分テラスタル', '相手', '相手テラスタル', '相手持ち物', '技', '特性', '相手火力', '特化', '無補正32SP'];
 
     let physLineUnique = deduplicateResults(physDefLineResults, defLineHeadersPhys);
     let specLineUnique = deduplicateResults(specDefLineResults, defLineHeadersSpec);

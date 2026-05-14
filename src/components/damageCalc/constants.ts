@@ -11,12 +11,12 @@ export const hiraganaToKatakana = (src: string) => {
 };
 
 // Header Constants
-export const HEADERS_ATTACK = ['相手', '技', 'ダメージ', '確定数', '相手HP', '相手防御実数', '自分実数値', '自分持ち物', '場の状態'];
-export const HEADERS_DEF_PHYS = ['相手', '技', 'ダメージ', '確定数', '相手攻撃実数', 'HP実数', '防御実数', '自分持ち物', '場の状態'];
-export const HEADERS_DEF_SPEC = ['相手', '技', 'ダメージ', '確定数', '相手攻撃実数', 'HP実数', '特防実数', '自分持ち物', '場の状態'];
-export const HEADERS_OFF_LINE = ['必要実数値', '相手', '技', '必要SP', '自分持ち物', '相手HP', '相手耐久', 'H1', 'H32', 'HB/HD特化', '場の状態'];
-export const HEADERS_DEF_LINE_PHYS = ['必要実数値', '相手', '技', '必要SP', 'BD振り', '自分持ち物', '相手火力', '特化', '特化BD振り', '無補正32SP', '無補正32SPBD振り', '場の状態'];
-export const HEADERS_DEF_LINE_SPEC = ['必要実数値', '相手', '技', '必要SP', 'BD振り', '自分持ち物', '相手火力', '特化', '特化BD振り', '無補正32SP', '無補正32SPBD振り', '場の状態'];
+export const HEADERS_ATTACK = ['相手', '技', 'ダメージ', '確定数', '相手HP', '相手防御実数', '自分実数値', '自分持ち物', '特性'];
+export const HEADERS_DEF_PHYS = ['相手', '技', 'ダメージ', '確定数', '相手攻撃実数', 'HP実数', '防御実数', '自分持ち物', '特性'];
+export const HEADERS_DEF_SPEC = ['相手', '技', 'ダメージ', '確定数', '相手攻撃実数', 'HP実数', '特防実数', '自分持ち物', '特性'];
+export const HEADERS_OFF_LINE = ['必要実数値', '相手', '技', '必要SP', '自分持ち物', '相手耐久', 'H1', '特性', 'H32', 'HB/HD特化'];
+export const HEADERS_DEF_LINE_PHYS = ['必要実数値', '相手', '相手火力', '技', '必要SP', '自分持ち物', '特性', '特化', '無補正32SP'];
+export const HEADERS_DEF_LINE_SPEC = ['必要実数値', '相手', '相手火力', '技', '必要SP', '自分持ち物', '特性', '特化', '無補正32SP'];
 
 export const withRemarks = (headers: string[], showRemarks: boolean) =>
     showRemarks ? [...headers, '備考'] : headers;

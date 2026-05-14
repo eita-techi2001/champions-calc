@@ -14,7 +14,7 @@ type Entry =
     | { type: 'field'; label: string; value: string };
 
 const detectPattern = (row: any): Pattern => {
-    if ('相手火力' in row || '特化BD振り' in row || '無補正32SPBD振り' in row) return 'defLine';
+    if ('相手火力' in row) return 'defLine';
     if ('H1' in row || 'H32' in row || 'HB/HD特化' in row) return 'offLine';
     if ('HP実数' in row) return 'defense';
     return 'attack';
@@ -40,7 +40,7 @@ const buildEntries = (row: any, pattern: Pattern): Entry[] => {
         // こちらが攻撃 → 技・結果・自分実数値・相手の耐久情報
         const order = ['技', 'ダメージ', '確定数', '自分実数値', '相手HP', '相手防御実数',
             '自分持ち物', '自分特性', '相手特性', '自分テラスタル', '相手テラスタル',
-            '相手持ち物', '場の状態', '備考'];
+            '相手持ち物', '特性', '備考'];
         for (const k of order) pushField(entries, row, k);
         return entries;
     }
@@ -49,17 +49,17 @@ const buildEntries = (row: any, pattern: Pattern): Entry[] => {
         // 相手の攻撃を受ける → 技・結果・自分耐久・相手攻撃
         const order = ['技', 'ダメージ', '確定数', 'HP実数', '防御実数', '特防実数',
             '相手攻撃実数', '自分持ち物', '自分特性', '相手特性', '自分テラスタル',
-            '相手テラスタル', '相手持ち物', '場の状態', '備考'];
+            '相手テラスタル', '相手持ち物', '特性', '備考'];
         for (const k of order) pushField(entries, row, k);
         return entries;
     }
 
     if (pattern === 'offLine') {
         // 攻撃ライン → 必要実数値/SP・相手耐久・各ティア
-        const order = ['必要実数値', '必要SP', '技', '相手HP', '相手耐久',
-            'H1', 'H32', 'HB/HD特化',
+        const order = ['必要実数値', '必要SP', '技', '相手耐久',
+            'H1', '特性', 'H32', 'HB/HD特化',
             '自分持ち物', '自分特性', '相手特性', '自分テラスタル', '相手テラスタル',
-            '相手持ち物', '場の状態', '備考'];
+            '相手持ち物', '備考'];
         for (const k of order) pushField(entries, row, k);
         return entries;
     }
@@ -68,29 +68,24 @@ const buildEntries = (row: any, pattern: Pattern): Entry[] => {
     pushField(entries, row, '必要実数値');
     pushField(entries, row, '技');
     pushField(entries, row, '相手火力');
+    pushField(entries, row, '特性');
 
     // 登録値ティア
-    const hasRegistered = isMeaningful(row['必要SP']) || isMeaningful(row['BD振り']);
-    if (hasRegistered) {
+    if (isMeaningful(row['必要SP'])) {
         entries.push({ type: 'heading', text: '登録値' });
         pushField(entries, row, '必要SP', 'H振り');
-        pushField(entries, row, 'BD振り');
     }
 
     // 特化ティア
-    const hasSpec = isMeaningful(row['特化']) || isMeaningful(row['特化BD振り']);
-    if (hasSpec) {
+    if (isMeaningful(row['特化'])) {
         entries.push({ type: 'heading', text: '特化' });
         pushField(entries, row, '特化', 'H振り');
-        pushField(entries, row, '特化BD振り', 'BD振り');
     }
 
     // 準特化(無補正32SP)ティア
-    const hasSemi = isMeaningful(row['無補正32SP']) || isMeaningful(row['無補正32SPBD振り']);
-    if (hasSemi) {
+    if (isMeaningful(row['無補正32SP'])) {
         entries.push({ type: 'heading', text: '準特化(無補正32SP)' });
         pushField(entries, row, '無補正32SP', 'H振り');
-        pushField(entries, row, '無補正32SPBD振り', 'BD振り');
     }
 
     // フッター
@@ -99,7 +94,6 @@ const buildEntries = (row: any, pattern: Pattern): Entry[] => {
     pushField(entries, row, '自分テラスタル');
     pushField(entries, row, '相手テラスタル');
     pushField(entries, row, '相手持ち物');
-    pushField(entries, row, '場の状態');
     pushField(entries, row, '備考');
     return entries;
 };
