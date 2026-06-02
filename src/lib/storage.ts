@@ -1,5 +1,6 @@
 import { BoxesState, PokemonBox, MetaPokemonVariant, BattleRule } from '@/types';
 import { AbilityBranches } from '@/data/ability_branches';
+import { MetaTop50 } from '@/data/meta_top50';
 
 const STORAGE_KEY = 'pokemon-damage-calc-boxes';
 const STORAGE_VERSION = 1;
@@ -179,6 +180,29 @@ function createStarterOpponents(): MetaPokemonVariant[] {
     return opponents;
 }
 
+/**
+ * Seed the 使用率TOP50 team box from src/data/meta_top50.ts.
+ * 1匹1型なので AbilityBranches は適用せず、各エントリにそのまま id を振る。
+ */
+function createTop50Opponents(): MetaPokemonVariant[] {
+    return MetaTop50.map((m, idx) => ({
+        ...m,
+        id: `top50-meta-${idx}`,
+        extraLabel: '',
+        level: 50,
+        ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+        ranks: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+    } as any));
+}
+
+function createTop50Box(): PokemonBox {
+    // isDefault:false so it shows in the box selector (the UI hides isDefault boxes
+    // except 'default') and the user can freely edit/clone it. rule 'mega' = M-A.
+    const box = createSystemBox('top50', '使用率TOP50', createTop50Opponents(), 'mega');
+    box.isDefault = false;
+    return box;
+}
+
 function syncSystemBox(
     saved: BoxesState,
     id: string,
@@ -234,7 +258,9 @@ export function initializeBoxes(
         const starterBox = createSystemBox('starter', 'お試しチーム', starterOpponents, 'mega');
         starterBox.isDefault = false;
         boxes.push(starterBox);
-        return { boxes, activeBoxId: 'starter' };
+        // Add the 使用率TOP50 team box as a ready-to-use realistic opponent list
+        boxes.push(createTop50Box());
+        return { boxes, activeBoxId: 'top50' };
     }
 
     SYSTEM_BOXES.forEach((sb, i) => syncSystemBox(saved, sb.id, sb.name, sb.idPrefix, sb.rule, allOpponents[i]));
@@ -267,6 +293,12 @@ export function initializeBoxes(
         const starterBox = createSystemBox('starter', 'お試しチーム', starterOpponents, 'mega');
         starterBox.isDefault = false;
         saved.boxes.push(starterBox);
+    }
+
+    // Ensure the 使用率TOP50 box exists for returning users; surface it once on first add.
+    if (!saved.boxes.find(b => b.id === 'top50')) {
+        saved.boxes.push(createTop50Box());
+        saved.activeBoxId = 'top50';
     }
 
     // Migrate: if activeBoxId points to a non-calc box, switch to a user box
