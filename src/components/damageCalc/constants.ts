@@ -99,17 +99,25 @@ export const MEGA_STONE_ITEMS = [
 // strips this value to '' before handing off to @smogon/calc.
 export const MEGA_STONE_PLACEHOLDER = 'Mega Stone';
 
-// Pokemon Champions Regulation M-A allowed held items (excluding mega stones).
+// Pokemon Champions Regulation M-A/M-B allowed held items (excluding mega stones).
 // Source: pokemon_champions_regulation_m-a_held_items.xlsx
 //
 // Two-tier structure:
-//   M_A_LEGAL_*  — full M-A allow-list, used by validators (PokePaste sanitizer)
+//   M_A_LEGAL_*  — full allow-list, used by validators (PokePaste sanitizer)
 //   M_A_*        — dropdown-shown subset, items with no effect on damage are removed
 //
-// Items legal under M-A but excluded from the dropdown:
+// Items legal but excluded from the dropdown:
 //   tools : Bright Powder, White Herb, Quick Claw, Mental Herb, King's Rock,
 //           Focus Band, Scope Lens, Shell Bell, Choice Scarf
 //   berries: Cheri / Chesto / Pecha / Rawst / Aspear / Leppa / Oran / Persim / Lum
+//
+// M-B additions (2026-06 解禁): damage-relevant items unlocked this regulation —
+//   Muscle Band (ちからのハチマキ), Wise Glasses (ものしりメガネ),
+//   Life Orb (いのちのたま), Expert Belt (たつじんのおび).
+//   Metronome (メトロノーム) is intentionally omitted — its ramping multiplier is
+//   stateful (depends on consecutive same-move use) and can't be modeled cleanly.
+//   Non-damage M-B items (Wide Lens, Light Clay, weather rocks, Iron Ball, etc.)
+//   are not added to the dropdown.
 export const M_A_LEGAL_TOOL_ITEMS = [
     'Bright Powder', 'White Herb', 'Quick Claw', 'Mental Herb', "King's Rock",
     'Silver Powder', 'Focus Band', 'Scope Lens', 'Metal Coat', 'Leftovers',
@@ -117,6 +125,8 @@ export const M_A_LEGAL_TOOL_ITEMS = [
     'Magnet', 'Mystic Water', 'Sharp Beak', 'Poison Barb', 'Never-Melt Ice',
     'Spell Tag', 'Twisted Spoon', 'Charcoal', 'Dragon Fang', 'Silk Scarf',
     'Shell Bell', 'Focus Sash', 'Choice Scarf', 'Fairy Feather', 'Light Ball',
+    // M-B additions
+    'Muscle Band', 'Wise Glasses', 'Life Orb', 'Expert Belt',
 ];
 
 export const M_A_LEGAL_BERRY_ITEMS = [
@@ -125,6 +135,8 @@ export const M_A_LEGAL_BERRY_ITEMS = [
 ];
 
 export const M_A_TOOL_ITEMS = [
+    // M-B additions (offensive multipliers) — shown first for visibility
+    'Life Orb', 'Expert Belt', 'Muscle Band', 'Wise Glasses',
     'Silver Powder', 'Metal Coat', 'Leftovers',
     'Soft Sand', 'Hard Stone', 'Miracle Seed', 'Black Glasses', 'Black Belt',
     'Magnet', 'Mystic Water', 'Sharp Beak', 'Poison Barb', 'Never-Melt Ice',
@@ -155,7 +167,7 @@ export const RULE_BOX_MAP: Record<BattleRule, string> = {
 };
 
 export const RULE_LABELS: Record<BattleRule, string> = {
-    mega:    'm-a',
+    mega:    'm-b',
     z:       'Z',
     dynamax: 'ダイマ',
     tera:    'テラス',
@@ -266,6 +278,18 @@ export const getIconUrl = (speciesName: string) => {
         'drampa-mega': '/sprites/mega/780-m.png',
         'scovillain-mega': '/sprites/mega/952-m.png',
         'glimmora-mega': '/sprites/mega/970-m.png',
+        // M-B Champions-new megas
+        'raichu-mega-x': '/sprites/mega/026-mx.png',
+        'raichu-mega-y': '/sprites/mega/026-my.png',
+        'staraptor-mega': '/sprites/mega/398-m.png',
+        'scolipede-mega': '/sprites/mega/545-m.png',
+        'scrafty-mega': '/sprites/mega/560-m.png',
+        'eelektross-mega': '/sprites/mega/604-m.png',
+        'pyroar-mega': '/sprites/mega/668-m.png',
+        'malamar-mega': '/sprites/mega/687-m.png',
+        'barbaracle-mega': '/sprites/mega/689-m.png',
+        'dragalge-mega': '/sprites/mega/691-m.png',
+        'falinks-mega': '/sprites/mega/870-m.png',
     };
 
     if (newMegaSprites[slug]) {
