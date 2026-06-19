@@ -31,7 +31,7 @@ export const MetaTop50: MetaPokemonVariant[] = [
     {
         // #3 ドドゲザン  (SP合計 66)
         species: "Kingambit",
-        item: "Kasib Berry",
+        item: "Chople Berry",
         nature: "Adamant",
         ability: "Defiant",
         evs: { hp: 32, atk: 32, def: 0, spa: 0, spd: 2, spe: 0 },
@@ -230,10 +230,10 @@ export const MetaTop50: MetaPokemonVariant[] = [
     },
     {
         // #23 ガルーラ  (SP合計 66)
-        species: "Kangaskhan",
+        species: "Kangaskhan-Mega",
         item: "Kangaskhanite",
         nature: "Adamant",
-        ability: "Scrappy",
+        ability: "Parental Bond",
         evs: { hp: 32, atk: 32, def: 1, spa: 0, spd: 1, spe: 0 },
         moves: ["Fake Out", "Double-Edge", "Ice Punch", "Last Resort"],
         remarks: "HA + bd (採用率25.7%)",
@@ -280,10 +280,10 @@ export const MetaTop50: MetaPokemonVariant[] = [
     },
     {
         // #28 サーナイト  (SP合計 66)
-        species: "Gardevoir",
+        species: "Gardevoir-Mega",
         item: "Gardevoirite",
         nature: "Modest",
-        ability: "Trace",
+        ability: "Pixilate",
         evs: { hp: 2, atk: 0, def: 0, spa: 32, spd: 0, spe: 32 },
         moves: ["Hyper Voice", "Protect", "Psychic", "Trick Room"],
         remarks: "CS + h (採用率13.8%)",
@@ -340,7 +340,7 @@ export const MetaTop50: MetaPokemonVariant[] = [
     },
     {
         // #34 キュウコン (アローラ)  (SP合計 66)
-        species: "Ninetales",
+        species: "Ninetales-Alola",
         item: "Never-Melt Ice",
         nature: "Timid",
         ability: "Snow Warning",

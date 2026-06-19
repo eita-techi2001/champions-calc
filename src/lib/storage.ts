@@ -296,9 +296,20 @@ export function initializeBoxes(
     }
 
     // Ensure the 使用率TOP50 box exists for returning users; surface it once on first add.
-    if (!saved.boxes.find(b => b.id === 'top50')) {
+    // src/data/meta_top50.ts is the authoritative source for this reference list, so re-sync
+    // its seeded entries on every load — otherwise edits to meta_top50.ts (species/item/etc.)
+    // never reach returning users whose box was already saved to localStorage. Opponents the
+    // user added to the box themselves (id not prefixed 'top50-meta-') are preserved.
+    const top50Box = saved.boxes.find(b => b.id === 'top50');
+    if (!top50Box) {
         saved.boxes.push(createTop50Box());
         saved.activeBoxId = 'top50';
+    } else {
+        const customOpponents = top50Box.opponents.filter((o: any) => {
+            const oid = o.id;
+            return oid && !oid.startsWith('top50-meta-');
+        });
+        top50Box.opponents = [...createTop50Opponents(), ...customOpponents];
     }
 
     // Migrate: if activeBoxId points to a non-calc box, switch to a user box
