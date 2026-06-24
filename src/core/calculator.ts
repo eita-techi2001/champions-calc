@@ -102,6 +102,9 @@ const GMAX_SPECIES_MOVES: Record<string, { type: string; move: string }> = {
 //     typing internally.
 //   メガソーラー (Mega Solar) — when this Pokemon attacks, weather becomes Sun
 //     for that attack. Same effect path as Drought, but applied per-attack.
+//   Fire Mane / ほのおのたてがみ (Pyroar-Mega) — boosts the power of this Pokemon's
+//     Fire-type attacking moves ×1.5. Multiplies on top of any Z/Dynamax basePower
+//     override already set. (DB stores this ability in English, hence the EN match.)
 function applyChampionsAbilityHooks(
     attackerAbility: string | undefined,
     move: Move,
@@ -121,6 +124,15 @@ function applyChampionsAbilityHooks(
     if (attackerAbility === 'メガソーラー') {
         // Force Sun while this Pokemon is attacking. Overrides any user-set weather.
         fieldOptions.weather = 'Sun';
+    }
+
+    if (attackerAbility === 'Fire Mane' || attackerAbility === 'ほのおのたてがみ') {
+        // Fire-type attacking moves get ×1.5 power. Use any already-applied
+        // basePower override (Z/Dynamax) as the base so the boost stacks correctly.
+        if (move.type === 'Fire' && (move.bp ?? 0) > 0) {
+            const baseBp = moveOverrides.basePower ?? move.bp ?? 0;
+            moveOverrides.basePower = Math.floor(baseBp * 1.5);
+        }
     }
 }
 
