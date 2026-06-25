@@ -136,6 +136,18 @@ function applyChampionsAbilityHooks(
     }
 }
 
+// Champions-new abilities whose PASSIVE/defensive effect aliases a real ability that
+// @smogon/calc already understands. Applied ONLY to the calc-engine Pokemon; the
+// original Champions name is kept everywhere else (display, ability branches, ranks).
+//   Eelevate / うなぎのぼり (Eelektross-Mega) — ふゆう+じしんかじょう. The Levitate half
+//     (Ground immunity) is modeled here. The Moxie half (Atk +1 on KO) is intentionally
+//     NOT auto-applied — it's left to the manual stat-ranks system, consistent with how
+//     every other KO-boost ability is handled in this calculator.
+const CHAMPIONS_ABILITY_ENGINE_ALIASES: Record<string, string> = {
+    'Eelevate': 'Levitate',
+    'うなぎのぼり': 'Levitate',
+};
+
 export class DamageCalculator {
     /** Z-crystal item name → move type (null if not a Z-crystal) */
     static getZCrystalType(item: string): string | null {
@@ -305,6 +317,12 @@ export class DamageCalculator {
                 options.ability = megaData.ability;
             }
             cleanSpecies = megaData.baseSpecies;
+        }
+
+        // Alias Champions-new passive abilities to their @smogon/calc equivalent so
+        // defensive effects (e.g. Eelevate's Levitate Ground immunity) are applied.
+        if (options.ability && CHAMPIONS_ABILITY_ENGINE_ALIASES[options.ability]) {
+            options.ability = CHAMPIONS_ABILITY_ENGINE_ALIASES[options.ability];
         }
 
         return new Pokemon(activeGen, cleanSpecies, options);
