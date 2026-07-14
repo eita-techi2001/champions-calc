@@ -1,7 +1,8 @@
 
 import { DamageCalculator } from './calculator';
 import { UserPokemonConfig, MetaPokemonVariant } from '../types';
-import { Pokemon } from '@smogon/calc';
+import { withEvsAndNature } from '../lib/clone';
+import { Move, Generations } from '@smogon/calc';
 
 // Define Threshold Types
 export type Threshold = 'OHKO' | '2HKO' | '3HKO' | '4HKO' | 'Survive';
@@ -23,6 +24,33 @@ export interface LineResult {
     isMaxFallback?: boolean;
 }
 
+const gen9 = Generations.get(9);
+
+// Module-level move category cache — avoids constructing Move / full damage calcs
+// just to learn Physical vs Special.
+const moveCategoryCache = new Map<string, 'Physical' | 'Special' | 'Status'>();
+
+function getMoveCategory(moveName: string): 'Physical' | 'Special' | 'Status' {
+    const cached = moveCategoryCache.get(moveName);
+    if (cached) return cached;
+    try {
+        const cat = new Move(gen9, moveName).category as 'Physical' | 'Special' | 'Status';
+        moveCategoryCache.set(moveName, cat);
+        return cat;
+    } catch {
+        moveCategoryCache.set(moveName, 'Status');
+        return 'Status';
+    }
+}
+
+function meetsThreshold(minDamage: number, targetHP: number, threshold: Threshold): boolean {
+    if (threshold === 'OHKO') return minDamage >= targetHP;
+    if (threshold === '2HKO') return minDamage * 2 >= targetHP;
+    if (threshold === '3HKO') return minDamage * 3 >= targetHP;
+    if (threshold === '4HKO') return minDamage * 4 >= targetHP;
+    return false;
+}
+
 export class LineExplorer {
     private calc: DamageCalculator;
 
@@ -42,69 +70,61 @@ export class LineExplorer {
         isTargetTera: boolean = false,
         fieldArgs: any = {}
     ): LineResult {
-        // Determine stat to optimize based on Move Category or User config
-        const dummyRes = this.calc.calculateDamage(user, target, move, isUserTera, isTargetTera, fieldArgs);
-        const category = dummyRes.move.category;
-
+        const category = getMoveCategory(move);
         let statKey: 'atk' | 'spa';
         if (category === 'Physical') statKey = 'atk';
         else if (category === 'Special') statKey = 'spa';
         else return { success: false, evs: {}, description: 'Status Move' };
 
-        // Helper: binary search for min SP with a given nature
+        // Helper: binary search for min SP with a given nature.
         // Champions: SP values 0-32 (SP × 8 = EV, handled in calculator.ts)
         const searchWithNature = (natureOverride: string): LineResult | null => {
-            let low = 0;
-            let high = 32; // Max SP per stat
-            let minSp = -1;
+            // Fast-fail: if max SP can't hit the threshold, skip the binary search.
+            const maxUser = withEvsAndNature(user, { [statKey]: 32 }, natureOverride);
+            const maxRes = this.calc.calculateDamage(maxUser, target, move, isUserTera, isTargetTera, fieldArgs);
+            const maxRange = maxRes.range();
+            const targetHP = maxRes.defender.stats.hp;
+            if (!meetsThreshold(maxRange[0], targetHP, threshold)) return null;
+
+            // Fast-success: SP 0 already works
+            const zeroUser = withEvsAndNature(user, { [statKey]: 0 }, natureOverride);
+            const zeroRes = this.calc.calculateDamage(zeroUser, target, move, isUserTera, isTargetTera, fieldArgs);
+            if (meetsThreshold(zeroRes.range()[0], zeroRes.defender.stats.hp, threshold)) {
+                return {
+                    success: true,
+                    evs: { [statKey]: 0 },
+                    stat: zeroRes.attacker.stats[statKey],
+                    nature: natureOverride !== 'Serious' ? natureOverride : undefined,
+                    description: `Min ${statKey.toUpperCase()} SP: 0`
+                };
+            }
+
+            let low = 1;
+            let high = 32;
+            let minSp = 32;
 
             while (low <= high) {
-                const mid = Math.floor((low + high) / 2);
-                const sp = mid; // SP value (0-32)
-
-                const testUser = JSON.parse(JSON.stringify(user));
-                testUser.evs[statKey] = sp;
-                testUser.nature = natureOverride;
-
+                const mid = (low + high) >> 1;
+                const testUser = withEvsAndNature(user, { [statKey]: mid }, natureOverride);
                 const res = this.calc.calculateDamage(testUser, target, move, isUserTera, isTargetTera, fieldArgs);
-                const range = res.range();
-                const minDamage = range[0];
-                const targetHP = res.defender.stats.hp;
-
-                let metCondition = false;
-                if (threshold === 'OHKO') {
-                    if (minDamage >= targetHP) metCondition = true;
-                } else if (threshold === '2HKO') {
-                    if (minDamage * 2 >= targetHP) metCondition = true;
-                } else if (threshold === '3HKO') {
-                    if (minDamage * 3 >= targetHP) metCondition = true;
-                } else if (threshold === '4HKO') {
-                    if (minDamage * 4 >= targetHP) metCondition = true;
-                }
-
-                if (metCondition) {
-                    minSp = sp;
+                if (meetsThreshold(res.range()[0], res.defender.stats.hp, threshold)) {
+                    minSp = mid;
                     high = mid - 1;
                 } else {
                     low = mid + 1;
                 }
             }
 
-            if (minSp !== -1) {
-                const finalUser = JSON.parse(JSON.stringify(user));
-                finalUser.evs[statKey] = minSp;
-                finalUser.nature = natureOverride;
-                const res = this.calc.calculateDamage(finalUser, target, move, isUserTera, isTargetTera, fieldArgs);
-
-                return {
-                    success: true,
-                    evs: { [statKey]: minSp },
-                    stat: res.attacker.stats[statKey],
-                    nature: natureOverride !== 'Serious' ? natureOverride : undefined,
-                    description: `Min ${statKey.toUpperCase()} SP: ${minSp}`
-                };
-            }
-            return null;
+            // Final calc for exact attacker stat display
+            const finalUser = withEvsAndNature(user, { [statKey]: minSp }, natureOverride);
+            const res = this.calc.calculateDamage(finalUser, target, move, isUserTera, isTargetTera, fieldArgs);
+            return {
+                success: true,
+                evs: { [statKey]: minSp },
+                stat: res.attacker.stats[statKey],
+                nature: natureOverride !== 'Serious' ? natureOverride : undefined,
+                description: `Min ${statKey.toUpperCase()} SP: ${minSp}`
+            };
         };
 
         // Pass 1: Neutral nature (no modifier)
@@ -152,10 +172,11 @@ export class LineExplorer {
         fieldArgs: any, natureOverride?: string
     ): { survives: boolean, hp: number, defStat: number } {
         const defKey = category === 'Physical' ? 'def' : 'spd';
-        const testUser = JSON.parse(JSON.stringify(user));
-        if (natureOverride) testUser.nature = natureOverride;
-        testUser.evs.hp = hpEv;
-        testUser.evs[defKey] = defEv;
+        const testUser = withEvsAndNature(
+            user,
+            { hp: hpEv, [defKey]: defEv },
+            natureOverride,
+        );
         const res = this.calc.calculateReceivedDamage(target, testUser, move, isTargetTera, isUserTera, fieldArgs);
         const maxDmg = res.range()[1];
         const hp = res.defender.stats.hp;
@@ -176,13 +197,11 @@ export class LineExplorer {
         const defKey = category === 'Physical' ? 'def' : 'spd';
 
         // Calculate baseline (0 HP / 0 Def) to determine current survivability (neutral nature)
-        const baselineUser = JSON.parse(JSON.stringify(user));
-        baselineUser.evs.hp = 0;
-        baselineUser.evs[defKey] = 0;
-        baselineUser.nature = 'Serious';
+        const baselineUser = withEvsAndNature(user, { hp: 0, [defKey]: 0 }, 'Serious');
         const baselineRes = this.calc.calculateReceivedDamage(target, baselineUser, move, isTargetTera, isUserTera, fieldArgs);
         const baselineMaxDmg = baselineRes.range()[1];
         const baselineHP = baselineRes.defender.stats.hp;
+        const baselineMinDmg = baselineRes.range()[0];
 
         let baselineSurvivable = 0;
         if (baselineMaxDmg === 0) baselineSurvivable = 999;
@@ -198,14 +217,12 @@ export class LineExplorer {
         const runSearch = (natureOverride?: string): LineResult & { thresholdDesc?: string } | null => {
             const currentNature = natureOverride || user.nature;
 
-            // Baseline for this nature
-            const baseCheck = this.checkSurvives(target, user, move, category, 0, 0, 1, isTargetTera, isUserTera, fieldArgs, natureOverride);
-            const baseRes2 = this.calc.calculateReceivedDamage(target, (() => {
-                const u = JSON.parse(JSON.stringify(user));
-                if (natureOverride) u.nature = natureOverride;
-                u.evs.hp = 0; u.evs[defKey] = 0;
-                return u;
-            })(), move, isTargetTera, isUserTera, fieldArgs);
+            // Baseline for this nature — single calc (replaces previous double-calc)
+            const baseRes2 = this.calc.calculateReceivedDamage(
+                target,
+                withEvsAndNature(user, { hp: 0, [defKey]: 0 }, natureOverride),
+                move, isTargetTera, isUserTera, fieldArgs
+            );
             const baseMaxDmg = baseRes2.range()[1];
             const baseHP = baseRes2.defender.stats.hp;
 
@@ -241,7 +258,7 @@ export class LineExplorer {
 
                 let low = 1, high = 32, minPrimary = 32;
                 while (low <= high) {
-                    const mid = Math.floor((low + high) / 2);
+                    const mid = (low + high) >> 1;
                     const [hp, def] = packEvs(mid, fixedSecondarySp);
                     const check = this.checkSurvives(target, user, move, category, hp, def, targetSurvivable, isTargetTera, isUserTera, fieldArgs, natureOverride);
                     if (check.survives) {
@@ -252,6 +269,7 @@ export class LineExplorer {
                     }
                 }
                 const [fhp, fdef] = packEvs(minPrimary, fixedSecondarySp);
+                // Reuse maxCheck's defStat shape: one final verify for exact stat
                 const finalCheck = this.checkSurvives(target, user, move, category, fhp, fdef, targetSurvivable, isTargetTera, isUserTera, fieldArgs, natureOverride);
                 return { hp: fhp, def: fdef, total: fhp + fdef, stat: finalCheck.defStat };
             };
@@ -264,7 +282,7 @@ export class LineExplorer {
 
                 let lo = lowSecSp, hi = highSecSp, minSec = highSecSp;
                 while (lo <= hi) {
-                    const mid = Math.floor((lo + hi) / 2);
+                    const mid = (lo + hi) >> 1;
                     const [hp, def] = packEvs(32, mid);
                     const check = this.checkSurvives(target, user, move, category, hp, def, targetSurvivable, isTargetTera, isUserTera, fieldArgs, natureOverride);
                     if (check.survives) {
@@ -376,15 +394,12 @@ export class LineExplorer {
         // の乱数状態を算出し、baseline より tier が改善していれば「H32 ??32 (乱数N発)」として返す。
         // H振り mode のみで実行 — BD振り mode では別軸の答えにならないため省略。
         if (mode === 'hp') {
-            const fallbackUser = JSON.parse(JSON.stringify(user));
-            fallbackUser.nature = positiveNature;
-            fallbackUser.evs.hp = 32;
-            fallbackUser.evs[defKey] = 32;
+            const fallbackUser = withEvsAndNature(user, { hp: 32, [defKey]: 32 }, positiveNature);
             const fbRes = this.calc.calculateReceivedDamage(target, fallbackUser, move, isTargetTera, isUserTera, fieldArgs);
             const [fbMin, fbMax] = fbRes.range();
             const fbHP = fbRes.defender.stats.hp;
             const fbTier = this.classifyTier(fbMin, fbMax, fbHP);
-            const baseTier = this.classifyTier(baselineRes.range()[0], baselineMaxDmg, baselineHP);
+            const baseTier = this.classifyTier(baselineMinDmg, baselineMaxDmg, baselineHP);
 
             if (fbTier.ord > baseTier.ord) {
                 const defStat = fbRes.defender.stats[defKey];

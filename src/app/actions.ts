@@ -26,14 +26,19 @@ function readJson<T>(filePath: string): T | null {
     }
 }
 
+// Module-level cache for the full sorted move list (built once per process)
+let allMovesCache: string[] | null = null;
+
 // NEW: Get all moves from Gen 9
 export async function getAllMoves(): Promise<string[]> {
+    if (allMovesCache) return allMovesCache;
     try {
         const moves: string[] = [];
         for (const move of gen.moves) {
             moves.push(move.name);
         }
-        return sortMovesChampionsOrder(moves);
+        allMovesCache = sortMovesChampionsOrder(moves);
+        return allMovesCache;
     } catch (e) {
         console.error('Error getting moves:', e);
         return [];
@@ -270,8 +275,12 @@ export async function calculateCustom(config: UserPokemonConfig, globalField?: G
     }
 }
 
+// Built once per process — translation dicts are static
+let translationCache: { pokemon: Record<string, string>, moves: Record<string, string>, abilities: Record<string, string> } | null = null;
+
 // NEW: Get full translation dictionary
 export async function getTranslationData(): Promise<{ pokemon: Record<string, string>, moves: Record<string, string>, abilities: Record<string, string> }> {
+    if (translationCache) return translationCache;
     try {
         const moves: Record<string, string> = {};
         const pokemon: Record<string, string> = {};
@@ -298,7 +307,8 @@ export async function getTranslationData(): Promise<{ pokemon: Record<string, st
             }
         }
 
-        return { moves, pokemon, abilities };
+        translationCache = { moves, pokemon, abilities };
+        return translationCache;
     } catch (e) {
         console.error('Error fetching translations:', e);
         return { moves: {}, pokemon: {}, abilities: {} };

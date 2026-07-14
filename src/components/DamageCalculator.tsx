@@ -134,6 +134,7 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
         getMaAllSpecies().then(res => {
             if (res.success && res.data) setMaSpeciesList(res.data);
         });
+        // Single translation fetch: pokemon + moves + abilities (avoids duplicate network work)
         getTranslationData().then(async (res) => {
             const { registerTranslations } = await import('@/core/translator');
             // Filter out regional forms from multilang file (they have incorrect translations)
@@ -144,8 +145,7 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                     filteredPokemon[key] = value;
                 }
             }
-            registerTranslations(filteredPokemon);
-            registerTranslations(res.moves); // Also moves
+            registerTranslations({ ...filteredPokemon, ...res.moves, ...res.abilities });
             setTranslationsReady(true);
         }).catch((e) => {
             console.error('Translation loading failed:', e);
@@ -224,23 +224,6 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
 
     // Derived active abilities based on editMode
     const availableAbilities = editMode === 'user' ? userAvailableAbilities : opponentAvailableAbilities;
-
-    // NEW: Fetch full translations on mount
-    useEffect(() => {
-        startTransition(async () => {
-            const { getTranslationData } = await import('@/app/actions');
-            const { registerTranslations } = await import('@/core/translator');
-            const data = await getTranslationData();
-            // Filter out regional forms from multilang file (they have incorrect translations)
-            const filteredPokemon: Record<string, string> = {};
-            for (const [key, value] of Object.entries(data.pokemon)) {
-                if (!key.includes('-Alola') && !key.includes('-Galar') && !key.includes('-Hisui') && !key.includes('-Paldea')) {
-                    filteredPokemon[key] = value;
-                }
-            }
-            registerTranslations({ ...filteredPokemon, ...data.moves, ...data.abilities });
-        });
-    }, []);
 
     // Effect: Fetch learnset when species changes. Under M-A (mega rule), pulls from
     // the Champions-specific learnset file (scraped from pokebase.app). Falls back to

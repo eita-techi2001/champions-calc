@@ -6,14 +6,36 @@ import { t, tType, translateText } from '@/core/translator';
 import { LineExplorer } from '@/core/lineExplorer';
 import { AbilityBranches } from '@/data/ability_branches';
 import { getMegaData } from '@/data/mega_evolutions';
+import { clonePokeConfig, withEvsAndNature } from '@/lib/clone';
 import * as calcLib from '@smogon/calc';
+
+const gen9Cached = calcLib.Generations.get(9);
+const baseStatsCache = new Map<string, Record<string, number>>();
 
 /** 種族値を取得。メガシンカ形態の場合は正しいメガ後の種族値を返す */
 function getSpeciesBaseStats(species: string): Record<string, number> {
+    const cached = baseStatsCache.get(species);
+    if (cached) return cached;
     const megaData = getMegaData(species);
-    if (megaData) return megaData.baseStats as any;
-    const dummy = new (calcLib.Pokemon)(calcLib.Generations.get(9), species);
-    return (dummy as any).bs || (dummy.species as any).bs || (dummy.species as any).baseStats;
+    if (megaData) {
+        const stats = megaData.baseStats as any;
+        baseStatsCache.set(species, stats);
+        return stats;
+    }
+    const dummy = new (calcLib.Pokemon)(gen9Cached, species);
+    const stats = (dummy as any).bs || (dummy.species as any).bs || (dummy.species as any).baseStats;
+    baseStatsCache.set(species, stats);
+    return stats;
+}
+
+/** Drop heavy Phase-1 context objects before sending results to the client. */
+function stripMetaContext(rows: any[] | undefined) {
+    if (!rows) return;
+    for (const r of rows) {
+        if (r?._meta?.context) {
+            delete r._meta.context;
+        }
+    }
 }
 
 // Champions: Type effectiveness label helper
@@ -602,7 +624,7 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
     // MAIN LOOP: Iterate over User Variants (PHASE 1: Basic Calc)
     // =========================================================================
     for (const variant of userVariants) {
-        const userPoke = JSON.parse(JSON.stringify(baseUserPoke));
+        const userPoke = clonePokeConfig(baseUserPoke);
         if (variant.overrides) {
             Object.assign(userPoke, variant.overrides);
             if (variant.overrides.overrides) Object.assign(userPoke.overrides, variant.overrides.overrides);
@@ -659,7 +681,7 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                         if (!move) continue;
 
                         // Clone defender and map ranks to boosts for calculation
-                        const effectiveDefender = JSON.parse(JSON.stringify(defender));
+                        const effectiveDefender = clonePokeConfig(defender);
 
                         // Map defender.ranks to boosts for calculation
                         if (defender.ranks) {
@@ -732,7 +754,7 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
 
                         let intimidateEffective = false;
                         if (isIntimidateActive) {
-                            effectiveUser = JSON.parse(JSON.stringify(userPoke));
+                            effectiveUser = clonePokeConfig(userPoke);
                             if (!effectiveUser.boosts) effectiveUser.boosts = {};
                             const userAbility = effectiveUser.ability;
                             const userItem = effectiveUser.item;
@@ -799,7 +821,7 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
 
                         // Apply to User
                         if (effectiveUser === userPoke) {
-                            effectiveUser = JSON.parse(JSON.stringify(userPoke));
+                            effectiveUser = clonePokeConfig(userPoke);
                         }
                         checkParadox(effectiveUser, fieldArgs);
 
@@ -1258,7 +1280,7 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
 
                     for (const attackerScenario of attackerScenarios) {
                         // Clone attacker to apply ranks and boosts
-                        let effectiveAttackerBase = JSON.parse(JSON.stringify(attacker)); // We clone base first
+                        let effectiveAttackerBase = clonePokeConfig(attacker); // We clone base first
 
                         // Map attacker.ranks to boosts for calculation
                         if (attacker.ranks) {
@@ -1332,7 +1354,7 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                             if (atkAbility === 'Clear Body' || atkAbility === 'Full Metal Body' || atkAbility === 'Hyper Cutter' || atkItem === 'Clear Amulet') {
                                 // Intimidate negated
                             } else {
-                                effectiveAttacker = JSON.parse(JSON.stringify(effectiveAttackerBase)); // Clone base (with ranks)
+                                effectiveAttacker = clonePokeConfig(effectiveAttackerBase); // Clone base (with ranks)
                                 if (!effectiveAttacker.boosts) effectiveAttacker.boosts = {};
                                 if (atkAbility === 'Defiant') {
                                     effectiveAttacker.boosts.atk = (effectiveAttacker.boosts.atk || 0) + 1;
@@ -1360,7 +1382,7 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
 
                             if (paradoxActive) {
                                 if (effectiveAttacker === effectiveAttackerBase) {
-                                    effectiveAttacker = JSON.parse(JSON.stringify(effectiveAttackerBase));
+                                    effectiveAttacker = clonePokeConfig(effectiveAttackerBase);
                                 }
                                 // Determine highest stat
                                 const getMult = (n: string, s: string) => {
@@ -1621,7 +1643,8 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
     };
 
     // 3.1 Defensive Lines (Based on Deduped Physical/Special Defense Results)
-    const processDefensiveLines = (dedupedResults: any[], targetList: any[]) => {
+    // category is already known because phys/spec lists are pre-split in Phase 1.
+    const processDefensiveLines = (dedupedResults: any[], targetList: any[], category: 'Physical' | 'Special') => {
         for (const r of dedupedResults) {
             const ctx = r['_meta'].context;
             if (!ctx) continue;
@@ -1634,13 +1657,8 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
 
             if (move === 'Fake Out' || move === 'ねこだまし') continue;
 
-            // Basic Check & Get Category
-            const dummyRes = calc.calculateDamage(activeAttacker, userPoke, move, attackerScenario.isTera, userScenario.isTera, fieldArgs);
-            const category = dummyRes.move.category;
-            if (category === 'Status') continue;
-
-            // Filter 0 Damage (Immunity)
-            if (dummyRes.range()[1] === 0) continue;
+            // Filter 0 Damage (Immunity) using Phase-1 meta — skips a full re-calc
+            if ((r['_meta']?.maxDmg ?? 0) === 0) continue;
 
             const tiers = [
                 { type: 'Registered', label: '登録値' },
@@ -1685,7 +1703,7 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
             for (const tier of tiers) {
                 // Configure Attacker for Tier (effectiveAttacker を起点にすることで
                 // 自分特性 Intimidate による相手 atk-1 や Paradox 発動状態を保持)
-                const tierAttacker = JSON.parse(JSON.stringify(activeAttacker));
+                const tierAttacker = clonePokeConfig(activeAttacker);
                 // const tierLabel = tier.label; // Label no longer used in column
 
                 // Set Nature and EVs
@@ -1865,8 +1883,8 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
         };
     };
 
-    processDefensiveLines(finalPhysDefResults, physDefLineResults);
-    processDefensiveLines(finalSpecDefResults, specDefLineResults);
+    processDefensiveLines(finalPhysDefResults, physDefLineResults, 'Physical');
+    processDefensiveLines(finalSpecDefResults, specDefLineResults, 'Special');
 
     // 3.2 Offensive Lines
     for (const r of finalAttackResults) {
@@ -1885,22 +1903,29 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
         ];
         const tierResults: { [key: string]: string } = {};
 
-        const dummyRes = calc.calculateDamage(userPoke, defender, move, userScenario.isTera, defenderScenario.isTera, fieldArgs);
-        const category = dummyRes.move.category;
-        if (category === 'Status') continue;
+        // Category via lightweight Move lookup; immunity via Phase-1 meta
+        let category: 'Physical' | 'Special';
+        try {
+            const cat = new calcLib.Move(gen9Cached, move).category;
+            if (cat !== 'Physical' && cat !== 'Special') continue;
+            category = cat;
+        } catch {
+            continue;
+        }
+        if ((r['_meta']?.maxDmg ?? 0) === 0) continue;
 
-        // Filter 0 Damage (Immunity)
-        if (dummyRes.range()[1] === 0) continue;
+        // 相手防御実数 is already computed in Phase 1 (may include rank suffix)
+        const defenderBulkStat = parseInt(String(r['相手防御実数'] || '0'), 10) || 0;
 
         let registeredTierStatStr = '-'; // Store required stat for Registered Case
 
         for (const tier of tiers) {
-            const target = JSON.parse(JSON.stringify(defender));
+            const target = clonePokeConfig(defender);
             // Apply Tier Config
             if (tier.label === '登録値') {
                 // Use defender as is
             } else {
-                target.evs = tier.evs;
+                target.evs = { ...defender.evs, ...tier.evs };
                 if (tier.label === 'HB/HD特化') {
                     if (category === 'Physical') {
                         target.evs.def = 32; // Max SP
@@ -1914,23 +1939,29 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                 }
             }
 
-            // Try to find threshold in order of difficulty
-            const thresholds = ['OHKO', '2HKO', '3HKO', '4HKO'];
-            let foundLine = false;
-
+            // Probe max investment once to pick the best achievable threshold,
+            // then binary-search only that tier (was: up to 4 full searches).
             const statLabel = category === 'Physical' ? 'A' : 'C';
             const sKey = category === 'Physical' ? 'atk' : 'spa';
+            const posNature = category === 'Physical' ? 'Adamant' : 'Modest';
+            const probeUser = withEvsAndNature(userPoke, { [sKey]: 32 }, posNature);
+            const probeRes = calc.calculateDamage(probeUser, target, move, userScenario.isTera, defenderScenario.isTera, fieldArgs);
+            const probeMin = probeRes.range()[0];
+            const probeHP = probeRes.defender.stats.hp;
 
-            for (const th of thresholds) {
-                // findOffensiveLine internally tries Serious first, then Adamant/Modest
-                const res = explorer.findOffensiveLine(userPoke, target, move, th as any, userScenario.isTera, defenderScenario.isTera, fieldArgs);
+            let bestThreshold: 'OHKO' | '2HKO' | '3HKO' | '4HKO' | null = null;
+            if (probeMin >= probeHP) bestThreshold = 'OHKO';
+            else if (probeMin * 2 >= probeHP) bestThreshold = '2HKO';
+            else if (probeMin * 3 >= probeHP) bestThreshold = '3HKO';
+            else if (probeMin * 4 >= probeHP) bestThreshold = '4HKO';
+
+            if (bestThreshold) {
+                const res = explorer.findOffensiveLine(userPoke, target, move, bestThreshold, userScenario.isTera, defenderScenario.isTera, fieldArgs);
                 if (res.success) {
-                    const koNum = th === 'OHKO' ? 1 : th[0];
-                    const usedBoostedNature = !!res.nature; // nature is set when Adamant/Modest was needed
+                    const koNum = bestThreshold === 'OHKO' ? 1 : bestThreshold[0];
+                    const usedBoostedNature = !!res.nature;
                     const arrow = usedBoostedNature ? '↑' : '';
-                    // Compact form: "確1: C32↑" (was "確1: C↑ C32")
                     tierResults[tier.label] = `確${koNum}: ${statLabel}${res.evs[sKey]}${arrow}`;
-                    foundLine = true;
 
                     if (tier.label === '登録値' && res.stat) {
                         const rankValue = userPoke.ranks?.[sKey] || 0;
@@ -1941,24 +1972,20 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                         registeredTierStatStr = rankValue !== 0
                             ? `${baseStatValue}(${rankValue > 0 ? '+' : ''}${rankValue})`
                             : baseStatValue.toString();
-
                     }
-                    break;
+                } else {
+                    tierResults[tier.label] = '-';
                 }
-            }
-
-            if (!foundLine) {
+            } else {
                 tierResults[tier.label] = '-';
             }
         }
 
         const getBestResult = (targetConfig: any) => {
-            const bestUser = JSON.parse(JSON.stringify(userPoke));
             const bestNature = category === 'Physical' ? 'Adamant' : 'Modest';
             const statLabel = category === 'Physical' ? 'A' : 'C';
-            bestUser.nature = bestNature;
             const statKey = category === 'Physical' ? 'atk' : 'spa';
-            bestUser.evs[statKey] = 32; // Max SP in Champions
+            const bestUser = withEvsAndNature(userPoke, { [statKey]: 32 }, bestNature);
             const res = calc.calculateDamage(bestUser, targetConfig, move, userScenario.isTera, defenderScenario.isTera, fieldArgs);
             const range = res.range();
             const minDmg = range[0];
@@ -1990,12 +2017,12 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                 if (tier.label === 'HB/HD特化') bestKo = Math.min(bestKo, 2);
                 continue;
             }
-            const target = JSON.parse(JSON.stringify(defender));
+            const target = clonePokeConfig(defender);
             // Apply Tier Config again for BestResult calc
             if (tier.label === '登録値') {
                 // Keep
             } else {
-                target.evs = tier.evs;
+                target.evs = { ...defender.evs, ...tier.evs };
                 if (tier.label === 'HB/HD特化') {
                     if (category === 'Physical') { target.evs.def = 32; target.nature = 'Bold'; }
                     else { target.evs.spd = 32; target.nature = 'Calm'; }
@@ -2034,7 +2061,7 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                 '相手特性': r['相手特性'],
                 '相手テラスタル': r['相手テラスタル'],
                 '相手持ち物': r['相手持ち物'],
-                '相手耐久': `${r['相手HP']}-${category === 'Physical' ? dummyRes.defender.stats.def : dummyRes.defender.stats.spd}`,
+                '相手耐久': `${r['相手HP']}-${defenderBulkStat}`,
                 '必要SP': tierResults['登録値'],
                 'H1': tierResults['H1'],
                 'H32': tierResults['H32'],
@@ -2061,6 +2088,14 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
     const physLineFiltered = filterRedundantSameResult(physLineUnique);
     const specLineFiltered = filterRedundantSameResult(specLineUnique);
 
+    // Strip heavy Phase-1 context (full poke configs + fieldArgs) before serializing
+    // to the client. Icons only need _meta.species / tera flags.
+    stripMetaContext(finalAttackResults);
+    stripMetaContext(finalPhysDefResults);
+    stripMetaContext(finalSpecDefResults);
+    stripMetaContext(physLineFiltered);
+    stripMetaContext(specLineFiltered);
+    stripMetaContext(offensiveLines);
 
     return {
         attack: finalAttackResults,
