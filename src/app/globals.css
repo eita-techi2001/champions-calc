@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --background: #F8FAFC;
-  --foreground: #0F172A;
-  --accent: #10B981;
-  --accent-hover: #059669;
-  --border: #E2E8F0;
+  --background: #f4f7f6;
+  --foreground: #10231d;
+  --accent: #0f9f6e;
+  --accent-hover: #087d57;
+  --border: #dbe5e1;
 }
 
 @theme inline {
@@ -16,7 +16,235 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+.app-shell {
+  background:
+    radial-gradient(circle at 12% 0%, rgba(16, 185, 129, .10), transparent 28rem),
+    radial-gradient(circle at 92% 10%, rgba(56, 189, 248, .08), transparent 24rem),
+    #f4f7f6;
+}
+
+.hero-panel {
+  padding: 1.5rem .75rem .25rem;
+  text-align: center;
+}
+
+.rule-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+  padding: .25rem .7rem;
+  border: 1px solid #a7f3d0;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: .75rem;
+  font-weight: 800;
+}
+
+.flow-guide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  margin: 1.5rem auto 0;
+  color: #64748b;
+  font-size: .75rem;
+}
+
+.flow-step {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  white-space: nowrap;
+}
+
+.flow-step b {
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  place-items: center;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: white;
+  color: #475569;
+}
+
+.flow-step.is-active {
+  color: #047857;
+  font-weight: 800;
+}
+
+.flow-step.is-active b {
+  border-color: #10b981;
+  background: #10b981;
+  color: white;
+}
+
+.flow-arrow {
+  color: #94a3b8;
+  font-size: 1.25rem;
+}
+
+.control-panel {
+  box-shadow: 0 18px 55px rgba(15, 23, 42, .06);
+}
+
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .5rem;
+  padding: .35rem;
+  border: 1px solid #dbe5e1;
+  border-radius: .9rem;
+  background: #f1f5f4;
+}
+
+.mode-switch-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  min-height: 3.5rem;
+  padding: .65rem .85rem;
+  border-radius: .7rem;
+  color: #64748b;
+  font-size: .9rem;
+  font-weight: 800;
+  text-align: left;
+  transition: .18s ease;
+}
+
+.mode-switch-button small {
+  display: block;
+  margin-top: .1rem;
+  color: #94a3b8;
+  font-size: .68rem;
+  font-weight: 600;
+}
+
+.mode-switch-button.is-active {
+  background: white;
+  color: #047857;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, .08);
+}
+
+.mode-icon {
+  font-size: .75rem;
+}
+
+.section-card {
+  box-shadow: 0 1px 0 rgba(15, 23, 42, .02);
+}
+
+.primary-action {
+  min-height: 3rem;
+  box-shadow: 0 8px 22px rgba(5, 150, 105, .2);
+}
+
+.advanced-panel {
+  overflow: hidden;
+}
+
+.advanced-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  cursor: pointer;
+  list-style: none;
+  color: #334155;
+}
+
+.advanced-summary::-webkit-details-marker {
+  display: none;
+}
+
+.advanced-summary strong,
+.advanced-summary small {
+  display: block;
+}
+
+.advanced-summary strong {
+  font-size: 1rem;
+}
+
+.advanced-summary small {
+  margin-top: .15rem;
+  color: #64748b;
+  font-size: .75rem;
+  font-weight: 500;
+}
+
+.advanced-panel[open] .advanced-summary {
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.advanced-panel[open] .summary-chevron {
+  transform: rotate(180deg);
+}
+
+.summary-chevron {
+  color: #64748b;
+  font-size: 1.25rem;
+  transition: transform .2s ease;
+}
+
+.advanced-panel > .grid {
+  padding: 1rem;
+}
+
+.eyebrow {
+  color: #059669;
+  font-size: .7rem;
+  font-weight: 900;
+  letter-spacing: .12em;
+}
+
+button, summary, input, select, textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(16, 185, 129, .28);
+  outline-offset: 2px;
+}
+
+input, select, textarea {
+  min-height: 2.5rem;
+}
+
+@media (max-width: 640px) {
+  .flow-guide {
+    gap: .25rem;
+  }
+
+  .flow-step {
+    gap: .25rem;
+    font-size: .65rem;
+  }
+
+  .flow-step b {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+
+  .mode-switch-button {
+    gap: .4rem;
+    padding-inline: .5rem;
+  }
+
+  .mode-switch-button small {
+    display: none;
+  }
 }
 
 /* Custom scrollbar */

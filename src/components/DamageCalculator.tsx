@@ -1291,20 +1291,34 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
         );
     };
     return (
-        <div className="w-full max-w-7xl mx-auto p-6 space-y-8">
+        <div className="calculator-app w-full max-w-7xl mx-auto px-3 sm:px-6 space-y-6 sm:space-y-8">
             {/* Header Section */}
-            <div className="text-center space-y-2">
-                <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight sm:whitespace-nowrap text-slate-900">
+            <div className="hero-panel">
+                <div className="flex flex-wrap items-center justify-center gap-2 mb-3">
+                    <span className="rule-badge">M-Aルール対応</span>
+                    <span className="text-xs font-semibold text-slate-500">複数の相手を一度に比較</span>
+                </div>
+                <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight sm:whitespace-nowrap text-slate-950">
                     ポケモン一括<br className="sm:hidden" />ダメージ計算
                 </h1>
+                <p className="mt-3 text-sm sm:text-base text-slate-600">
+                    自分のポケモンを選ぶだけ。登録した相手へのダメージをまとめて確認できます。
+                </p>
+                <div className="flow-guide" aria-label="使い方">
+                    <span className="flow-step is-active"><b>1</b> ポケモンを選ぶ</span>
+                    <span className="flow-arrow" aria-hidden="true">›</span>
+                    <span className="flow-step"><b>2</b> 条件を調整</span>
+                    <span className="flow-arrow" aria-hidden="true">›</span>
+                    <span className="flow-step"><b>3</b> 結果を比較</span>
+                </div>
             </div>
 
             {/* Control Panel */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+            <div className="control-panel bg-white border border-slate-200 rounded-2xl p-3 sm:p-6 shadow-sm">
 
                 {/* RULE SELECTOR — only m-a (mega) is shown right now. Other rules
                     are kept internally but hidden from the UI. */}
-                <div className="flex items-center gap-2 flex-wrap mb-4">
+                <div className="hidden items-center gap-2 flex-wrap mb-4">
                     <span className="text-sm font-medium text-slate-500 whitespace-nowrap">ルール:</span>
                     {(Object.keys(RULE_BOX_MAP) as BattleRule[]).filter(rule => rule === 'mega').map(rule => (
                         <button
@@ -1352,18 +1366,24 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                 </div>
 
                 {/* MODE TABS */}
-                <div className="flex border-b border-slate-200 mb-6 space-x-2 sm:space-x-4">
+                <div className="mode-switch mb-5" role="tablist" aria-label="編集する内容">
                     <button
                         onClick={() => { setEditMode('user'); setSelectedOpponentId(null); }}
-                        className={`pb-2 px-2 sm:px-4 text-sm sm:text-base whitespace-nowrap transition-colors font-bold ${editMode === 'user' ? 'text-emerald-600 border-b-2 border-emerald-500' : 'text-slate-600 hover:text-slate-900'}`}
+                        role="tab"
+                        aria-selected={editMode === 'user'}
+                        className={`mode-switch-button ${editMode === 'user' ? 'is-active' : ''}`}
                     >
-                        自分のポケモン
+                        <span className="mode-icon" aria-hidden="true">●</span>
+                        <span>自分のポケモン<small>計算する条件を設定</small></span>
                     </button>
                     <button
                         onClick={() => { setEditMode('manage'); setSelectedOpponentId(null); }}
-                        className={`pb-2 px-2 sm:px-4 text-sm sm:text-base whitespace-nowrap transition-colors font-bold ${editMode === 'manage' ? 'text-emerald-600 border-b-2 border-emerald-500' : 'text-slate-600 hover:text-slate-900'}`}
+                        role="tab"
+                        aria-selected={editMode === 'manage'}
+                        className={`mode-switch-button ${editMode === 'manage' ? 'is-active' : ''}`}
                     >
-                        相手リスト
+                        <span className="mode-icon" aria-hidden="true">◆</span>
+                        <span>相手リスト<small>比較するチームを管理</small></span>
                     </button>
                 </div>
 
@@ -1534,7 +1554,7 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                     {/* Form panels render for user/opponent tabs AND inline in manage
                         detail mode when a pokemon is being edited (opponentConfig set). */}
                     {(editMode !== 'manage' || (manageScreen === 'detail' && opponentConfig !== null)) && (
-                        <div className="p-4 bg-white rounded-xl border border-slate-200 space-y-4">
+                        <div className="section-card p-4 bg-white rounded-xl border border-slate-200 space-y-4">
                             <div className="flex items-center justify-between border-b border-slate-200 pb-2">
                                 <h2 className="text-lg font-semibold text-slate-700">
                                     {editMode === 'user'
@@ -1575,16 +1595,16 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                                                 onChange={setSelectedConfig}
                                                 onSelect={handleLoadUserPokemon}
                                                 itemList={translatedSpeciesList}
-                                                placeholder="Search My Pokemon (自分のポケモンを検索)..."
+                                                placeholder="ポケモン名を入力して選択"
                                             />
                                         </div>
                                     </div>
                                     <button
                                         onClick={handleCalculate}
                                         disabled={!currentConfig || isPending || !currentConfig.moves.some(m => m)}
-                                        className={`w-full sm:w-auto text-slate-900 font-bold py-3 px-8 rounded-lg shadow-lg transition-all duration-200 transform hover:scale-105 active:scale-95 whitespace-nowrap ${!currentConfig || isPending || !currentConfig.moves.some(m => m)
+                                        className={`primary-action w-full sm:w-auto text-white font-bold py-3 px-8 rounded-xl transition-all duration-200 active:scale-[.98] whitespace-nowrap ${!currentConfig || isPending || !currentConfig.moves.some(m => m)
                                             ? 'bg-slate-200 cursor-not-allowed opacity-50 text-slate-400'
-                                            : 'bg-emerald-500 hover:bg-emerald-600 shadow-emerald-500/30'
+                                            : 'bg-emerald-600 hover:bg-emerald-700'
                                             }`}
                                     >
                                         {isPending ? (
@@ -1593,9 +1613,9 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                                                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                                 </svg>
-                                                Calculating...
+                                                計算しています…
                                             </span>
-                                        ) : 'ダメ計'}
+                                        ) : 'この条件で一括計算'}
                                     </button>
                                 </div>
                             ) : (
@@ -1668,7 +1688,7 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
 
                     {/* Stats Slider Section (activeConfig) - For User and Opponent modes */}
                     {activeConfig && (editMode !== 'manage' || (manageScreen === 'detail' && opponentConfig !== null)) && (
-                        <div className="p-4 bg-white rounded-xl border border-slate-200 space-y-4">
+                        <div className="section-card p-4 bg-white rounded-xl border border-slate-200 space-y-4">
                             <div className="flex flex-wrap justify-between items-center border-b border-slate-200 pb-2 gap-4">
                                 <h3 className="text-lg font-semibold text-slate-700">
                                     ステータス調整 ({editMode === 'user' ? '自分のポケモン' : '相手のポケモン'})
@@ -2049,10 +2069,14 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                     )}
 
                     {editMode === 'user' && (
-                        <div className="p-4 bg-white rounded-xl border border-slate-200 space-y-4">
-                            <h3 className="text-lg font-semibold text-slate-700 border-b border-slate-200 pb-2">
-                                環境・サポート
-                            </h3>
+                        <details className="advanced-panel bg-white rounded-xl border border-slate-200">
+                            <summary className="advanced-summary">
+                                <span>
+                                    <strong>環境・サポート設定</strong>
+                                    <small>天候・フィールド・壁などを使う場合だけ設定</small>
+                                </span>
+                                <span className="summary-chevron" aria-hidden="true">⌄</span>
+                            </summary>
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                                 {/* Weather & Terrain */}
                                 <div className="space-y-4">
@@ -2277,7 +2301,7 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                                 </div>
                             </div>
 
-                        </div>
+                        </details>
                     )}
 
                 </div>
@@ -2310,7 +2334,14 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                     };
 
                     return (
-                    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <section className="results-section space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500" aria-labelledby="results-heading">
+                        <div className="flex items-end justify-between gap-4">
+                            <div>
+                                <p className="eyebrow">STEP 3</p>
+                                <h2 id="results-heading" className="text-2xl sm:text-3xl font-black text-slate-950">計算結果</h2>
+                            </div>
+                            <span className="text-xs text-slate-500">タブを切り替えて比較できます</span>
+                        </div>
                         {copyStatus && (
                             <div className="text-xs text-emerald-600 text-right">{copyStatus}</div>
                         )}
@@ -2562,7 +2593,7 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                                 )}
                             </div>
                         </div>
-                    </div>
+                    </section>
                     );
                 })()
             }
