@@ -4,7 +4,7 @@ import { MetaPokemons } from '@/data/meta_pokemons';
 import { UserPokemonConfig, MetaPokemonVariant, CalculationSettings, VariantFilterMode } from '@/types';
 import { t, tType, translateText } from '@/core/translator';
 import { LineExplorer } from '@/core/lineExplorer';
-import { AbilityBranches } from '@/data/ability_branches';
+import { expandAbilityVariants, hasAbilityVariants } from '@/lib/opponentVariants';
 import { getMegaData } from '@/data/mega_evolutions';
 import { clonePokeConfig, withEvsAndNature } from '@/lib/clone';
 import * as calcLib from '@smogon/calc';
@@ -316,10 +316,9 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
     };
 
 
-    // Define User Variants using AbilityBranches
+    // Define user variants through the same expansion path as opponents.
     const generateUserVariants = (user: UserPokemonConfig) => {
-        const branchFn = AbilityBranches[user.ability];
-        if (!branchFn) {
+        if (!hasAbilityVariants(user.ability)) {
             // Default Case: Protosynthesis/Quark Drive check for Item
             // If No Item/Field, they are Inactive.
             // If User has Booster Energy, we should probably just return a standard variant?
@@ -346,7 +345,7 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
             teraType: user.teraType
         };
 
-        const branches = branchFn(baseVariant);
+        const branches = expandAbilityVariants(baseVariant);
         return branches.map(b => {
             // Map MetaPokemonVariant back to { label, overrides } structure
             // The overrides needed are: forcedField (handled in loop), boosts, overrides (abilityOn)

@@ -1,8 +1,8 @@
 
 import { MetaDefinitions } from './meta_definitions';
 import { MetaRankings } from './meta_ranking';
-import { AbilityBranches } from './ability_branches';
 import { MetaPokemonVariant } from '../types';
+import { expandAbilityVariants } from '../lib/opponentVariants';
 
 function generateMeta(): MetaPokemonVariant[] {
     const expandedList: MetaPokemonVariant[] = [];
@@ -21,21 +21,8 @@ function generateMeta(): MetaPokemonVariant[] {
             itemVariants.push(variant);
         }
 
-        // Apply Ability Branching
-        // Check if the definition's ability has branching rules
-        const branchFn = AbilityBranches[def.ability];
-
-        if (branchFn) {
-            // Expand each item variant into ability branches
-            const branchedVariants: MetaPokemonVariant[] = [];
-            for (const v of itemVariants) {
-                // branchFn returns an array of variants (e.g. Active / Inactive)
-                const branches = branchFn(v);
-                branchedVariants.push(...branches);
-            }
-            // Replace itemVariants with the branched ones
-            itemVariants = branchedVariants;
-        }
+        // Apply the same ability branching used by every other opponent source.
+        itemVariants = itemVariants.flatMap(expandAbilityVariants);
 
         expandedList.push(...itemVariants);
     }

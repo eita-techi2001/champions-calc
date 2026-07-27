@@ -1,6 +1,6 @@
 import { BoxesState, PokemonBox, MetaPokemonVariant, BattleRule } from '@/types';
-import { AbilityBranches } from '@/data/ability_branches';
 import { MetaTop50 } from '@/data/meta_top50';
+import { expandAbilityVariants } from '@/lib/opponentVariants';
 
 const STORAGE_KEY = 'pokemon-damage-calc-boxes';
 const STORAGE_VERSION = 1;
@@ -166,15 +166,11 @@ function createStarterOpponents(): MetaPokemonVariant[] {
     let ts = Date.now();
     for (const base of bases) {
         const groupId = `group-starter-${ts}`;
-        const branchFn = AbilityBranches[base.ability];
-        if (branchFn) {
-            const branches = branchFn(base);
-            branches.forEach((b, idx) => {
-                opponents.push({ ...b, id: `starter-${ts}-${idx}`, groupId } as any);
-            });
-        } else {
-            opponents.push({ ...base, id: `starter-${ts}`, groupId, extraLabel: '' } as any);
-        }
+        const branches = expandAbilityVariants(base);
+        branches.forEach((branch, idx) => {
+            const suffix = branches.length > 1 ? `-${idx}` : '';
+            opponents.push({ ...branch, id: `starter-${ts}${suffix}`, groupId } as any);
+        });
         ts++;
     }
     return opponents;
@@ -182,17 +178,21 @@ function createStarterOpponents(): MetaPokemonVariant[] {
 
 /**
  * Seed the 使用率TOP50 team box from src/data/meta_top50.ts.
- * 1匹1型なので AbilityBranches は適用せず、各エントリにそのまま id を振る。
+ * One icon is shown per set, while calculation variants share a groupId.
  */
 function createTop50Opponents(): MetaPokemonVariant[] {
-    return MetaTop50.map((m, idx) => ({
-        ...m,
-        id: `top50-meta-${idx}`,
-        extraLabel: '',
-        level: 50,
-        ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
-        ranks: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
-    } as any));
+    return MetaTop50.flatMap((m, idx) => {
+        const branches = expandAbilityVariants(m);
+        const groupId = `top50-group-${idx}`;
+        return branches.map((branch, branchIdx) => ({
+            ...branch,
+            id: branches.length > 1 ? `top50-meta-${idx}-${branchIdx}` : `top50-meta-${idx}`,
+            groupId,
+            level: 50,
+            ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+            ranks: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+        } as any));
+    });
 }
 
 function createTop50Box(): PokemonBox {
@@ -234,7 +234,16 @@ function syncSystemBox(
             ivs: o.ivs || { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
             ranks: o.ranks || { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
         }));
+        const oldSystemExclusions = box.excludedIds.filter(id => id.startsWith(idPrefix));
+        const customExclusions = box.excludedIds.filter(id => !id.startsWith(idPrefix));
+        const migratedSystemExclusions = freshOpponents
+            .map(o => (o as any).id as string)
+            .filter(newId => oldSystemExclusions.some(oldId =>
+                newId === oldId || newId.startsWith(`${oldId}-`) || oldId.startsWith(`${newId}-`)
+            ));
+
         box.opponents = [...freshOpponents, ...customOpponents];
+        box.excludedIds = [...customExclusions, ...migratedSystemExclusions];
     }
 }
 
@@ -309,7 +318,16 @@ export function initializeBoxes(
             const oid = o.id;
             return oid && !oid.startsWith('top50-meta-');
         });
-        top50Box.opponents = [...createTop50Opponents(), ...customOpponents];
+        const freshTop50 = createTop50Opponents();
+        const oldTop50Exclusions = top50Box.excludedIds.filter(id => id.startsWith('top50-meta-'));
+        const customExclusions = top50Box.excludedIds.filter(id => !id.startsWith('top50-meta-'));
+        const migratedTop50Exclusions = freshTop50
+            .map(o => (o as any).id as string)
+            .filter(newId => oldTop50Exclusions.some(oldId =>
+                newId === oldId || newId.startsWith(`${oldId}-`) || oldId.startsWith(`${newId}-`)
+            ));
+        top50Box.opponents = [...freshTop50, ...customOpponents];
+        top50Box.excludedIds = [...customExclusions, ...migratedTop50Exclusions];
     }
 
     // Migrate: if activeBoxId points to a non-calc box, switch to a user box

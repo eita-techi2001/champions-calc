@@ -4,8 +4,8 @@ import { useState, useTransition, useEffect, useMemo, useRef } from 'react';
 import { getAllMoves, calculateCustom, getMetaOpponents, getMegaOpponents, getZOpponents, getDynamaxOpponents, getAllSpecies, getMaAllSpecies, getPokemonData, getMaPokemonData, getTranslationData, getLearnset, getMaLearnset } from '@/app/actions';
 import { PokemonStats, UserPokemonConfig, GlobalFieldState, CalculationSettings, VariantFilterMode, BoxesState, PokemonBox, BattleRule } from '@/types';
 import { t, tType, translateText, toEnglish } from '@/core/translator';
-import { AbilityBranches } from '@/data/ability_branches';
 import { initializeBoxes, saveBoxes, getActiveBox, createBox, cloneBox, loadUserDefault, saveUserDefault } from '@/lib/storage';
+import { expandAbilityVariants } from '@/lib/opponentVariants';
 import { parsePokePaste, parseMultiplePokePaste, formatToPokePaste, formatMultipleToPokePaste } from '@/lib/pokepaste';
 import { downloadCsv, copyTsv } from '@/lib/csvExport';
 import {
@@ -94,13 +94,18 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
         // Initialize boxes and fetch data on mount
         Promise.all([getMetaOpponents(), getMegaOpponents(), getZOpponents(), getDynamaxOpponents()]).then(([metaRes, megaRes, zRes, dxRes]) => {
             const withIds = (res: any, prefix: string) =>
-                (res.success && res.data) ? res.data.map((m: any, idx: number) => ({
-                    ...m,
-                    id: `${prefix}${idx}`,
-                    level: m.level || 50,
-                    ivs: m.ivs || { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
-                    ranks: m.ranks || { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
-                })) : [];
+                (res.success && res.data) ? res.data.flatMap((m: any, idx: number) => {
+                    const branches = expandAbilityVariants(m);
+                    const groupId = `${prefix}group-${idx}`;
+                    return branches.map((branch, branchIdx) => ({
+                        ...branch,
+                        id: branches.length > 1 ? `${prefix}${idx}-${branchIdx}` : `${prefix}${idx}`,
+                        groupId,
+                        level: m.level || 50,
+                        ivs: m.ivs || { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+                        ranks: m.ranks || { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+                    }));
+                }) : [];
 
             // Tera meta gets groupId for variant tracking
             const metas = (metaRes.success && metaRes.data) ? (() => {
@@ -626,31 +631,24 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
             moves: opponentConfig.moves.map(m => toEnglish(m) || m),
         };
 
-        const branchFn = AbilityBranches[configToSave.ability];
+        const timestamp = Date.now();
+        const groupId = `group-${timestamp}`;
+        const branches = expandAbilityVariants(configToSave as any);
+        const newOpponents = branches.map((branch, idx) => ({
+            ...configToSave,
+            ...branch,
+            id: branches.length > 1
+                ? `${targetBoxId}-custom-${timestamp}-${idx}`
+                : `${targetBoxId}-custom-${timestamp}`,
+            groupId,
+            customLabel: branches.length > 1
+                ? (customLabel.trim() ? `${customLabel.trim()} ` : '') + (branch.extraLabel || '').replace(/[()]/g, '')
+                : customLabel.trim() || undefined,
+        }));
 
-        let newOpponents: any[];
-
-        const groupId = `group-${Date.now()}`;
-
-        if (branchFn) {
-            // Generate variants
-            const branches = branchFn(configToSave as any);
-            newOpponents = branches.map((b, idx) => ({
-                ...configToSave,
-                ...b,
-                id: `${targetBoxId}-custom-${Date.now()}-${idx}`,
-                groupId,
-                customLabel: (customLabel.trim() ? `${customLabel.trim()} ` : '') + (b.extraLabel || '').replace(/[()]/g, ''),
-            }));
+        if (branches.length > 1) {
             setSaveMessage(`Added Set (${newOpponents.length})!`);
         } else {
-            // Standard Single Add
-            newOpponents = [{
-                ...configToSave,
-                id: `${targetBoxId}-custom-${Date.now()}`,
-                groupId,
-                customLabel: customLabel.trim() || undefined
-            }];
             setSaveMessage('Added New!');
         }
 
@@ -914,38 +912,26 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
         }
 
         // Convert imported configs to opponents with proper IDs
-        // Apply AbilityBranches if applicable
+        // Apply the shared ability-variant expansion used by every opponent source.
         const newOpponents: any[] = [];
         let timestamp = Date.now();
         const editingBoxId = editingBox.id;
 
         configs.forEach((config) => {
-            const branchFn = AbilityBranches[config.ability];
             // Each imported pokemon (and its branched variants) shares one groupId
             // so the list view can collapse them and edit/delete can sync siblings.
             const groupId = `group-import-${timestamp}`;
-
-            if (branchFn) {
-                // Generate variants for abilities like Intimidate, Weather Setters, etc.
-                const branches = branchFn(config as any);
-                branches.forEach((branch, idx) => {
-                    newOpponents.push({
-                        ...branch,
-                        id: `${editingBoxId}-custom-${timestamp}-${idx}`,
-                        groupId,
-                    });
-                });
-                timestamp++; // Increment to avoid ID collisions
-            } else {
-                // Standard single opponent
+            const branches = expandAbilityVariants(config as any);
+            branches.forEach((branch, idx) => {
                 newOpponents.push({
-                    ...config,
-                    id: `${editingBoxId}-custom-${timestamp}`,
+                    ...branch,
+                    id: branches.length > 1
+                        ? `${editingBoxId}-custom-${timestamp}-${idx}`
+                        : `${editingBoxId}-custom-${timestamp}`,
                     groupId,
-                    extraLabel: ''
                 });
-                timestamp++;
-            }
+            });
+            timestamp++; // Increment to avoid ID collisions
         });
 
         setBoxesState({
