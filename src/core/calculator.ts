@@ -148,6 +148,22 @@ const CHAMPIONS_ABILITY_ENGINE_ALIASES: Record<string, string> = {
     'うなぎのぼり': 'Levitate',
 };
 
+// Aura Guard (Mega Lucario Z) halves damage from contact moves. The installed
+// @smogon/calc predates this Champions-only ability, so apply its final modifier
+// to every damage roll (including nested multi-hit rolls) after calculation.
+function applyChampionsDefenderAbility<T extends { damage: unknown }>(result: T, defenderAbility: string | undefined, move: Move): T {
+    if (defenderAbility !== 'Aura Guard' || !move.flags?.contact) return result;
+
+    const halve = (damage: unknown): unknown => {
+        if (Array.isArray(damage)) return damage.map(halve);
+        if (typeof damage !== 'number') return damage;
+        return damage > 0 ? Math.max(1, Math.floor(damage / 2)) : damage;
+    };
+
+    result.damage = halve(result.damage);
+    return result;
+}
+
 export class DamageCalculator {
     /** Z-crystal item name → move type (null if not a Z-crystal) */
     static getZCrystalType(item: string): string | null {
@@ -390,7 +406,7 @@ export class DamageCalculator {
 
         // Calculate
         const result = calculate(activeGen, attacker, defender, move, currentField);
-        return result;
+        return applyChampionsDefenderAbility(result, defenderConfig.ability, move);
     }
 
     // Add more methods for scenarios (e.g., getting hit by meta)
@@ -443,6 +459,7 @@ export class DamageCalculator {
 
         const currentField = new Field({ gameType: isSpreadDamage ? 'Doubles' : 'Singles', ...realFieldOptions });
 
-        return calculate(activeGen, attacker, defender, move, currentField);
+        const result = calculate(activeGen, attacker, defender, move, currentField);
+        return applyChampionsDefenderAbility(result, defenderConfig.ability, move);
     }
 }

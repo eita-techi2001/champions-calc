@@ -245,6 +245,7 @@ export const getIconUrl = (speciesName: string) => {
         'tauros-paldea-blaze': 'tauros-paldean-blaze',
         'tauros-paldea-aqua': 'tauros-paldean-aqua',
         'meowstic-f': 'meowstic-female',
+        'indeedee-f': 'indeedee-female',
         'maushold-family-of-four': 'maushold',
         'maushold-family-of-three': 'maushold',
         'dudunsparce-two-segment': 'dudunsparce',
@@ -290,6 +291,13 @@ export const getIconUrl = (speciesName: string) => {
         'barbaracle-mega': '/sprites/mega/689-m.png',
         'dragalge-mega': '/sprites/mega/691-m.png',
         'falinks-mega': '/sprites/mega/870-m.png',
+        // M-C Champions-new megas
+        'absol-mega-z': '/sprites/mega/359-mz.png',
+        'salamence-mega': '/sprites/mega/373-m.png',
+        'garchomp-mega-z': '/sprites/mega/445-mz.png',
+        'lucario-mega-z': '/sprites/mega/448-mz.png',
+        'golisopod-mega': '/sprites/mega/768-m.png',
+        'baxcalibur-mega': '/sprites/mega/998-m.png',
     };
 
     if (newMegaSprites[slug]) {

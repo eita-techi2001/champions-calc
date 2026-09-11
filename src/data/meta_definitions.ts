@@ -1,8 +1,9 @@
 
 import { MetaPokemonVariant } from '../types';
+import { MA_POKEMON_DATABASE } from './ma_pokemon_database';
 
-// Pokemon Champions Regulation M-A opponent list (eligible Pokemon + allowed mega evolutions).
-// Generated from pokemon_champions_regulation_m-a_lists.xlsx.
+// Pokemon Champions Regulation M-C opponent list (eligible Pokemon + allowed mega evolutions).
+// The original entries were generated from the M-A roster; M-B/M-C are completed below.
 // Preserved entries (Incineroar, Farigiraf, Dragonite, Kingambit, Torkoal, Whimsicott) retain
 // their original configs; all other entries are placeholders using the primary ability and
 // neutral nature (Hardy). Customize as needed.
@@ -2199,3 +2200,19 @@ export const MetaDefinitions: MetaPokemonVariant[] = [
         moves: []
     }
 ];
+
+// The hand-tuned entries above predate M-B/M-C. Fill every missing roster entry
+// from the authoritative DB so the "M-C all species" system box stays complete
+// while preserving the custom sets already defined above.
+const definedSpecies = new Set(MetaDefinitions.map(({ species }) => species));
+const missingRosterSpecies = Object.keys(MA_POKEMON_DATABASE)
+    .filter((species) => !definedSpecies.has(species));
+
+MetaDefinitions.push(...missingRosterSpecies.map((species) => ({
+    species,
+    item: '',
+    nature: 'Hardy',
+    ability: MA_POKEMON_DATABASE[species].abilities[0],
+    evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+    moves: [],
+})));

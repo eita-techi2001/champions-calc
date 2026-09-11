@@ -21,21 +21,21 @@ const M_A_ALLOWED_ITEMS: Set<string> = new Set([
 // exceptions here if new stat-boosting items with the same suffix show up.
 const NON_MEGA_ITE_ITEMS: Set<string> = new Set(['Eviolite']);
 
-// Normalize full-width X/Y (used in official Japanese names like "リザードナイトＸ")
+// Normalize full-width X/Y/Z (used in official Japanese Mega Stone names)
 // to half-width so suffix-matching works uniformly.
 function normalizeFullWidth(s: string): string {
-    return s.replace(/[Ｘｘ]/g, 'X').replace(/[Ｙｙ]/g, 'Y');
+    return s.replace(/[Ｘｘ]/g, 'X').replace(/[Ｙｙ]/g, 'Y').replace(/[Ｚｚ]/g, 'Z');
 }
 
 function isMegaStone(item: string): boolean {
     if (!item) return false;
     const norm = normalizeFullWidth(item);
     if (NON_MEGA_ITE_ITEMS.has(norm)) return false;
-    // English mega stones: end with "ite", "ite X", or "ite Y"
-    if (norm.endsWith('ite') || norm.endsWith('ite X') || norm.endsWith('ite Y')) return true;
-    // Japanese mega stones: end with "ナイト" (optionally followed by X/Y)
+    // English mega stones: end with "ite", "ite X", "ite Y", or "ite Z"
+    if (norm.endsWith('ite') || /ite [XYZ]$/.test(norm)) return true;
+    // Japanese mega stones: end with "ナイト" (optionally followed by X/Y/Z)
     // Covers Champions-new megas whose Japanese names aren't in the translator yet.
-    if (/ナイト[XY]?$/.test(norm)) return true;
+    if (/ナイト[XYZ]?$/.test(norm)) return true;
     return false;
 }
 
@@ -46,6 +46,7 @@ function isMegaStone(item: string): boolean {
 const STONE_TO_MEGA: Record<string, string> = {
     'Abomasite': 'Abomasnow-Mega',
     'Absolite': 'Absol-Mega',
+    'Absolite Z': 'Absol-Mega-Z',
     'Aerodactylite': 'Aerodactyl-Mega',
     'Aggronite': 'Aggron-Mega',
     'Alakazite': 'Alakazam-Mega',
@@ -75,6 +76,7 @@ const STONE_TO_MEGA: Record<string, string> = {
     'Froslassite': 'Froslass-Mega',
     'Galladite': 'Gallade-Mega',
     'Garchompite': 'Garchomp-Mega',
+    'Garchompite Z': 'Garchomp-Mega-Z',
     'Gardevoirite': 'Gardevoir-Mega',
     'Gengarite': 'Gengar-Mega',
     'Glalitite': 'Glalie-Mega',
@@ -82,6 +84,7 @@ const STONE_TO_MEGA: Record<string, string> = {
     'Golurkite': 'Golurk-Mega',
     'Greninjite': 'Greninja-Mega',
     'Gyaradosite': 'Gyarados-Mega',
+    'Golisopite': 'Golisopod-Mega',
     'Hawluchanite': 'Hawlucha-Mega',
     'Heracronite': 'Heracross-Mega',
     'Houndoominite': 'Houndoom-Mega',
@@ -90,6 +93,7 @@ const STONE_TO_MEGA: Record<string, string> = {
     'Latiosite': 'Latios-Mega',
     'Lopunnite': 'Lopunny-Mega',
     'Lucarionite': 'Lucario-Mega',
+    'Lucarionite Z': 'Lucario-Mega-Z',
     'Manectite': 'Manectric-Mega',
     'Mawilite': 'Mawile-Mega',
     'Medichamite': 'Medicham-Mega',
@@ -113,6 +117,7 @@ const STONE_TO_MEGA: Record<string, string> = {
     'Tyranitarite': 'Tyranitar-Mega',
     'Venusaurite': 'Venusaur-Mega',
     'Victreebelite': 'Victreebel-Mega',
+    'Baxcalibrite': 'Baxcalibur-Mega',
 };
 
 function megaSpeciesForStone(stone: string, baseSpecies: string): string | null {
@@ -140,7 +145,13 @@ function megaSpeciesForStone(stone: string, baseSpecies: string): string | null 
     if (baseSpecies === 'Meowstic') return 'Meowstic-M-Mega';
     if (baseSpecies === 'Floette' || baseSpecies === 'Floette-Eternal') return 'Floette-Mega';
 
-    // Generic: try `${species}-Mega` and check the M-A roster.
+    // Z Mega Stones resolve to the Z form before the standard Mega fallback.
+    if (norm.endsWith('Z')) {
+        const zCandidate = `${baseSpecies}-Mega-Z`;
+        if (MA_POKEMON_DATABASE[zCandidate]) return zCandidate;
+    }
+
+    // Generic: try `${species}-Mega` and check the Champions roster.
     const candidate = `${baseSpecies}-Mega`;
     if (MA_POKEMON_DATABASE[candidate]) return candidate;
     return null;

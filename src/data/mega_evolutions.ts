@@ -772,6 +772,37 @@ export const MEGA_EVOLUTIONS: Record<string, MegaData> = {
             "spd": 110,
             "spe": 110
         }
+    },
+    // Regulation M-C additions. Mega Salamence already exists above.
+    "Absol-Mega-Z": {
+        "baseSpecies": "Absol",
+        "ability": "Sharpness",
+        "types": ["Dark", "Ghost"],
+        "baseStats": { "hp": 65, "atk": 154, "def": 60, "spa": 75, "spd": 60, "spe": 151 }
+    },
+    "Garchomp-Mega-Z": {
+        "baseSpecies": "Garchomp",
+        "ability": "Levitate",
+        "types": ["Dragon"],
+        "baseStats": { "hp": 108, "atk": 130, "def": 85, "spa": 141, "spd": 85, "spe": 151 }
+    },
+    "Lucario-Mega-Z": {
+        "baseSpecies": "Lucario",
+        "ability": "Aura Guard",
+        "types": ["Fighting", "Steel"],
+        "baseStats": { "hp": 70, "atk": 100, "def": 70, "spa": 164, "spd": 70, "spe": 151 }
+    },
+    "Golisopod-Mega": {
+        "baseSpecies": "Golisopod",
+        "ability": "Tough Claws",
+        "types": ["Bug", "Steel"],
+        "baseStats": { "hp": 75, "atk": 150, "def": 175, "spa": 70, "spd": 120, "spe": 40 }
+    },
+    "Baxcalibur-Mega": {
+        "baseSpecies": "Baxcalibur",
+        "ability": "Thermal Exchange",
+        "types": ["Dragon", "Ice"],
+        "baseStats": { "hp": 115, "atk": 175, "def": 117, "spa": 105, "spd": 101, "spe": 87 }
     }
 };
 
@@ -834,5 +865,10 @@ export const MEGA_JAPANESE_NAMES: Record<string, string> = {
     "Abomasnow-Mega": "メガユキノオー",
     "Gallade-Mega": "メガエルレイド",
     "Audino-Mega": "メガタブンネ",
-    "Diancie-Mega": "メガディアンシー"
+    "Diancie-Mega": "メガディアンシー",
+    "Absol-Mega-Z": "メガアブソルZ",
+    "Garchomp-Mega-Z": "メガガブリアスZ",
+    "Lucario-Mega-Z": "メガルカリオZ",
+    "Golisopod-Mega": "メガグソクムシャ",
+    "Baxcalibur-Mega": "メガセグレイブ"
 };

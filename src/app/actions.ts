@@ -120,8 +120,8 @@ export async function getLearnset(species: string): Promise<string[]> {
 
 // NEW: Calculate using custom config from client
 
-// --- M-A (Pokemon Champions Regulation M-A) data lookups ---
-// Restrict species/stats/abilities/types to the Champions roster when activeRule === 'mega'.
+// --- M-C (Pokemon Champions) data lookups ---
+// Restrict species/stats/abilities/types to the current Champions roster when activeRule === 'mega'.
 // Learnsets still come from Showdown's learnsets.json via getLearnset() (mega forms fall back
 // to their base species, matching the user's stated precision requirement).
 
@@ -144,8 +144,8 @@ export async function getMaAllSpecies() {
 function megaBaseForm(species: string): string | null {
     if (species === 'Floette-Mega') return 'Floette-Eternal';
     if (species === 'Meowstic-M-Mega') return 'Meowstic';
-    const xyMatch = species.match(/^(.+)-Mega-[XY]$/);
-    if (xyMatch) return xyMatch[1];
+    const letterMatch = species.match(/^(.+)-Mega-[XYZ]$/);
+    if (letterMatch) return letterMatch[1];
     const megaMatch = species.match(/^(.+)-Mega$/);
     if (megaMatch) return megaMatch[1];
     return null;
@@ -181,7 +181,7 @@ export async function getMaPokemonData(species: string) {
         // Terapagos → Terapagos-Terastal (parity with getPokemonData)
         const key = species === 'Terapagos' ? 'Terapagos-Terastal' : species;
         const entry = MA_POKEMON_DATABASE[key];
-        if (!entry) return { success: false, error: `Not in M-A roster: ${species}` };
+        if (!entry) return { success: false, error: `Not in M-C roster: ${species}` };
         // Convert abilities array to the object shape getPokemonData returns ({0, 1, H, S})
         const abilitiesObj: Record<string, string> = {};
         entry.abilities.forEach((a, i) => {

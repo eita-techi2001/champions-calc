@@ -157,6 +157,21 @@ export const japaneseDict: { [key: string]: string } = {
     "Dragalge-Mega":    "メガドラミドロ",
     "Falinks-Mega":     "メガタイレーツ",
 
+    // Mega Evolutions and forms added in Regulation M-C
+    "Absol-Mega-Z":       "メガアブソルZ",
+    "Garchomp-Mega-Z":    "メガガブリアスZ",
+    "Lucario-Mega-Z":     "メガルカリオZ",
+    "Golisopod-Mega":     "メガグソクムシャ",
+    "Baxcalibur-Mega":    "メガセグレイブ",
+    "Toxtricity":         "ストリンダー(ハイ)",
+    "Toxtricity-Low-Key": "ストリンダー(ロー)",
+    "Indeedee":           "イエッサン(オス)",
+    "Indeedee-F":         "イエッサン(メス)",
+    "Squawkabilly":       "イキリンコ(グリーン)",
+    "Squawkabilly-Blue":  "イキリンコ(ブルー)",
+    "Squawkabilly-Yellow": "イキリンコ(イエロー)",
+    "Squawkabilly-White": "イキリンコ(ホワイト)",
+
     // Base key "Aegislash" is missing from pokedex_multilang.json (only -Blade/-Shield/-Both
     // are listed) and @smogon/calc treats bare "Aegislash" as the Shield form.
     // The M-A roster carries both: "Aegislash" (= Shield stats) and "Aegislash-Blade".

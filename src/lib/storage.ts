@@ -108,9 +108,9 @@ export function createBox(name: string, rule?: BattleRule): PokemonBox {
  * System box definitions: id → { name, idPrefix, rule }
  */
 const SYSTEM_BOXES: { id: string; name: string; idPrefix: string; rule: BattleRule }[] = [
-    // 'default' box holds the M-A roster (272 species). Its rule is 'mega' (m-a) so
-    // M-A item restrictions and Champions database lookups apply.
-    { id: 'default',        name: 'm-aルール全種類',  idPrefix: 'default-meta-',  rule: 'mega' },
+    // 'default' box holds the complete M-C roster (346 forms). Its internal rule is
+    // 'mega' so Champions item restrictions and database lookups apply.
+    { id: 'default',        name: 'M-Cルール全種類',  idPrefix: 'default-meta-',  rule: 'mega' },
     // Legacy boxes — kept internally so user data isn't lost, but hidden in the UI.
     { id: 'mega',           name: '相手チームのリスト', idPrefix: 'mega-meta-',     rule: 'tera' },
     { id: 'z-default',      name: 'Z技ルール上位',    idPrefix: 'z-meta-',        rule: 'z' },
@@ -343,7 +343,7 @@ export function initializeBoxes(
  * Create the default box with meta opponents (kept for compatibility)
  */
 export function createDefaultBox(metaOpponents: MetaPokemonVariant[]): PokemonBox {
-    return createSystemBox('default', 'm-aルール全種類', metaOpponents, 'tera');
+    return createSystemBox('default', 'M-Cルール全種類', metaOpponents, 'tera');
 }
 
 /**

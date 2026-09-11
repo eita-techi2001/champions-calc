@@ -958,7 +958,7 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
         }
         if (droppedItems.length > 0) {
             lines.push('');
-            lines.push('以下の持ち物はm-aルール対象外のため、持ち物なしでインポートしました:');
+            lines.push('以下の持ち物はM-Cルール対象外のため、持ち物なしでインポートしました:');
             for (const d of droppedItems) {
                 lines.push(`  ・${t(d.species)}: ${t(d.item)} (${d.item})`);
             }
@@ -1281,7 +1281,7 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
             {/* Header Section */}
             <div className="hero-panel">
                 <div className="flex flex-wrap items-center justify-center gap-2 mb-3">
-                    <span className="rule-badge">M-Aルール対応</span>
+                    <span className="rule-badge">M-Cルール対応</span>
                     <span className="text-xs font-semibold text-slate-500">複数の相手を一度に比較</span>
                 </div>
                 <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight sm:whitespace-nowrap text-slate-950">
@@ -1302,7 +1302,7 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
             {/* Control Panel */}
             <div className="control-panel bg-white border border-slate-200 rounded-2xl p-3 sm:p-6 shadow-sm">
 
-                {/* RULE SELECTOR — only m-a (mega) is shown right now. Other rules
+                {/* RULE SELECTOR — only M-C (mega) is shown right now. Other rules
                     are kept internally but hidden from the UI. */}
                 <div className="hidden items-center gap-2 flex-wrap mb-4">
                     <span className="text-sm font-medium text-slate-500 whitespace-nowrap">ルール:</span>
@@ -1715,7 +1715,7 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                                         {(activeRule === 'z'
                                             ? ['--- Zクリスタル ---', ...Z_CRYSTAL_ITEMS.filter(i => i !== ''), '--- 通常の持ち物 ---', ...REFINED_ITEMS.filter(i => i !== '')]
                                             : activeRule === 'mega'
-                                                // m-a rule: restricted to xlsx-allowed items + single Mega Stone placeholder
+                                                // M-C rule: restricted to Champions-allowed items + single Mega Stone placeholder
                                                 ? [
                                                     '',
                                                     '--- 道具 ---', ...M_A_TOOL_ITEMS,
@@ -2598,10 +2598,10 @@ export default function DamageCalculator({ allMoves }: DamageCalculatorProps) {
                             className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-1 focus:ring-emerald-500 mb-4"
                             autoFocus
                         />
-                        {/* Rule picker hidden: only m-a is available right now, so we
-                            always create boxes under the m-a rule (default for newBoxRule). */}
+                        {/* Rule picker hidden: only M-C is available right now, so we
+                            always create boxes under the mega rule (default for newBoxRule). */}
                         <p className="text-xs text-slate-500 mb-4">
-                            ルール: <span className="font-semibold text-slate-700">m-a</span>（現在m-aルールのみ対応）
+                            ルール: <span className="font-semibold text-slate-700">M-C</span>（現在M-Cルールのみ対応）
                         </p>
                         <div className="flex gap-3 justify-end">
                             <button

@@ -1,6 +1,6 @@
 # Pokemon Champions ダメージ計算ツール 説明書
 
-ポケモン Champions (Regulation M-A) 向けのダメージ計算 Web アプリです。Next.js 16 + React 19 + TypeScript で実装され、内部の計算エンジンには `@smogon/calc` (Gen 9) を採用しています。
+ポケモン Champions (Regulation M-C) 向けのダメージ計算 Web アプリです。Next.js 16 + React 19 + TypeScript で実装され、内部の計算エンジンには `@smogon/calc` (Gen 9) を採用しています。
 
 ---
 
@@ -38,10 +38,10 @@ src/
 │   ├── moves_multilang.json       日英技名
 │   ├── abilities_multilang.json   日英特性名
 │   ├── learnsets.json             Showdown 由来の汎用学習技
-│   ├── ma_learnsets.json          Champions (M-A) 専用学習技
-│   ├── ma_pokemon_database.ts     M-A レギュ用ポケモンDB（メガ込み）
+│   ├── ma_learnsets.json          Champions (M-C) 専用学習技
+│   ├── ma_pokemon_database.ts     M-C レギュ用ポケモンDB（メガ込み）
 │   ├── meta_pokemons.ts           デフォルト相手リスト（Tera）
-│   ├── meta_definitions.ts        M-A 相手リスト
+│   ├── meta_definitions.ts        M-C 相手リスト
 │   ├── mega_definitions.ts        メガシンカ相手
 │   ├── z_definitions.ts           Z技ルール相手
 │   ├── dynamax_definitions.ts     ダイマックス相手
@@ -73,7 +73,7 @@ src/
 ### 2-3. ルール (Battle Rule)
 [types.ts:97](src/types.ts#L97) `BattleRule = 'tera' | 'mega' | 'z' | 'dynamax'`
 
-Box ごとにルールが紐付き、UI（テラスタル選択、メガストーン、Z 結晶など）が切り替わります。`mega` を選ぶと種族・学習技・特性が M-A レギュ準拠に絞られます。
+Box ごとにルールが紐付き、UI（テラスタル選択、メガストーン、Z 結晶など）が切り替わります。`mega` を選ぶと種族・学習技・特性が M-C レギュ準拠に絞られます。
 
 ### 2-4. Box（チーム）管理
 - localStorage に永続化 ([storage.ts](src/lib/storage.ts))
@@ -161,8 +161,8 @@ Box ごとにルールが紐付き、UI（テラスタル選択、メガスト�
 |---|---|
 | `getAllMoves()` | Gen 9 全技を Champions 風順序でソート（タイプ→分類→威力→名前） |
 | `getLearnset(species)` | Showdown 由来の汎用学習技 |
-| `getMaLearnset(species)` | M-A レギュの学習技（メガはベース種族を継承） |
-| `getAllSpecies()` / `getMaAllSpecies()` | 種族一覧（全体 / M-A） |
+| `getMaLearnset(species)` | M-C レギュの学習技（メガはベース種族を継承） |
+| `getAllSpecies()` / `getMaAllSpecies()` | 種族一覧（全体 / M-C） |
 | `getPokemonData(species)` / `getMaPokemonData(species)` | 種族値・特性・タイプ |
 | `getMetaOpponents()` / `getMegaOpponents()` / `getZOpponents()` / `getDynamaxOpponents()` | ルール別の既定相手 |
 | `getTranslationData()` | 日英辞書（種族/技/特性） |
