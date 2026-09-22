@@ -33,6 +33,12 @@ export const AbilityBranches: Record<string, (variant: MetaPokemonVariant) => Me
         { ...base, extraLabel: "(サイコ)", forcedField: { terrain: "Psychic" } },
         { ...base, extraLabel: "(未発動)" }
     ],
+    // Seed Sower activates after this Pokemon has previously taken a hit. The
+    // active branch represents subsequent attacks while Grassy Terrain remains.
+    "Seed Sower": (base) => [
+        { ...base, extraLabel: "(グラス)", forcedField: { terrain: "Grassy" } },
+        { ...base, extraLabel: "(未発動)" }
+    ],
     "Misty Surge": (base) => [
         { ...base, extraLabel: "(ミスト)", forcedField: { terrain: "Misty" } },
         { ...base, extraLabel: "(未発動)" }
@@ -66,6 +72,40 @@ export const AbilityBranches: Record<string, (variant: MetaPokemonVariant) => Me
     "Flash Fire": (base) => [
         { ...base, extraLabel: "(発動)", overrides: { abilityOn: true } },
         { ...base, extraLabel: "" }
+    ],
+    "Stakeout": (base) => [
+        { ...base, extraLabel: "(交代際)", overrides: { abilityOn: true } },
+        { ...base, extraLabel: "(未発動)" }
+    ],
+    "Plus": (base) => [
+        { ...base, extraLabel: "(発動)", overrides: { abilityOn: true } },
+        { ...base, extraLabel: "(未発動)" }
+    ],
+    "Minus": (base) => [
+        { ...base, extraLabel: "(発動)", overrides: { abilityOn: true } },
+        { ...base, extraLabel: "(未発動)" }
+    ],
+    "Unburden": (base) => [
+        { ...base, extraLabel: "(発動)", item: '', overrides: { abilityOn: true } },
+        { ...base, extraLabel: "(未発動)" }
+    ],
+    "Rattled": (base) => [
+        {
+            ...base,
+            extraLabel: "(発動 S+1)",
+            boosts: { ...base.boosts, spe: (base.boosts?.spe || 0) + 1 },
+        },
+        { ...base, extraLabel: "(未発動)" }
+    ],
+    // Thermal Exchange prevents burn (handled in calculator.ts) and grants +1
+    // Attack after taking a Fire-type hit. Model the post-trigger state explicitly.
+    "Thermal Exchange": (base) => [
+        {
+            ...base,
+            extraLabel: "(発動 A+1)",
+            boosts: { ...base.boosts, atk: (base.boosts?.atk || 0) + 1 },
+        },
+        { ...base, extraLabel: "(未発動)" }
     ],
     // "Competitive": REMOVED (Stat Rank)
     // "Defiant": REMOVED (Stat Rank)

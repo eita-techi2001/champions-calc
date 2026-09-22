@@ -341,6 +341,12 @@ export class DamageCalculator {
             options.ability = CHAMPIONS_ABILITY_ENGINE_ALIASES[options.ability];
         }
 
+        // Thermal Exchange prevents burns. Clear an imported/manually supplied
+        // burn so @smogon/calc does not incorrectly halve physical damage.
+        if (config.ability === 'Thermal Exchange' && options.status === 'brn') {
+            delete options.status;
+        }
+
         return new Pokemon(activeGen, cleanSpecies, options);
     }
 

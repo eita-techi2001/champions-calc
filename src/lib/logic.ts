@@ -12,6 +12,36 @@ import * as calcLib from '@smogon/calc';
 const gen9Cached = calcLib.Generations.get(9);
 const baseStatsCache = new Map<string, Record<string, number>>();
 
+/** Apply the Gen 9 Intimidate interaction used by the scenario branches. */
+function applyIntimidateToConfig<T extends UserPokemonConfig | MetaPokemonVariant>(base: T): { config: T; effective: boolean } {
+    const blockedAbilities = new Set([
+        'Clear Body', 'White Smoke', 'Hyper Cutter', 'Full Metal Body',
+        'Inner Focus', 'Own Tempo', 'Oblivious', 'Scrappy',
+    ]);
+    if (blockedAbilities.has(base.ability) || base.item === 'Clear Amulet') {
+        return { config: base, effective: false };
+    }
+
+    const config = clonePokeConfig(base);
+    if (!config.boosts) config.boosts = {};
+
+    if (config.ability === 'Defiant' || config.ability === 'Guard Dog') {
+        config.boosts.atk = (config.boosts.atk || 0) + 1;
+    } else {
+        config.boosts.atk = (config.boosts.atk || 0) - 1;
+        if (config.ability === 'Competitive') {
+            config.boosts.spa = (config.boosts.spa || 0) + 2;
+        }
+    }
+
+    // Since Gen 8, Rattled also reacts to Intimidate.
+    if (config.ability === 'Rattled') {
+        config.boosts.spe = (config.boosts.spe || 0) + 1;
+    }
+
+    return { config, effective: true };
+}
+
 /** 種族値を取得。メガシンカ形態の場合は正しいメガ後の種族値を返す */
 function getSpeciesBaseStats(species: string): Record<string, number> {
     const cached = baseStatsCache.get(species);
@@ -104,6 +134,10 @@ function getActiveAbilityLabels(opts: {
     ];
     for (const [ability, active] of triggers) {
         if (atkAbility === ability && active) out.push(prefix + t(ability));
+    }
+
+    if (defAbility === 'Aura Guard' && !!flags.contact) {
+        out.push(t('Aura Guard'));
     }
 
     // Aura abilities act on either side, affecting the move's type globally.
@@ -374,14 +408,15 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
         'Adaptability', 'Technician', 'Sheer Force', 'Tough Claws', 'Sniper', 'Tinted Lens',
         'Reckless', 'Guts', 'Toxic Boost', 'Flare Boost', 'Flash Fire', 'Solar Power',
         'Sand Force', 'Punk Rock', 'Stakeout', 'Analytic', 'Huge Power', 'Pure Power',
+        'Steely Spirit', 'Plus', 'Minus', 'Unburden', 'Rattled', 'Guard Dog', 'Thermal Exchange',
         'Gorilla Tactics', 'Hustle', 'Defiant', 'Competitive', 'Moxie', 'Soul-Heart',
         'Beast Boost', 'Grim Neigh', 'Chilling Neigh', 'Download', 'Aerilate', 'Pixilate', 'Refrigerate', 'Galvanize',
-        'Mega Launcher', 'Strong Jaw', 'Fur Coat', 'Ice Scales', 'Fluffy', 'Multiscale', 'Shadow Shield',
+        'Mega Launcher', 'Strong Jaw', 'Fur Coat', 'Grass Pelt', 'Ice Scales', 'Fluffy', 'Multiscale', 'Shadow Shield',
         'Prism Armor', 'Filter', 'Solid Rock', 'Wonder Guard', 'Levitate', 'Earth Eater', 'Volt Absorb',
         'Water Absorb', 'Sap Sipper', 'Lightning Rod', 'Storm Drain', 'Dry Skin', 'Heatproof', 'Thick Fat',
-        'Purifying Salt', 'Well-Baked Body', 'Good as Gold', 'Magic Guard', 'Unaware',
+        'Purifying Salt', 'Well-Baked Body', 'Good as Gold', 'Magic Guard', 'Unaware', 'Aura Guard',
         // Weather/Terrain
-        'Drought', 'Drizzle', 'Sand Stream', 'Snow Warning', 'Grassy Surge', 'Electric Surge', 'Misty Surge', 'Psychic Surge',
+        'Drought', 'Drizzle', 'Sand Stream', 'Snow Warning', 'Grassy Surge', 'Electric Surge', 'Misty Surge', 'Psychic Surge', 'Seed Sower',
         // Notable
         'Intimidate', 'Slow Start', 'Defeatist',
         // Aura
@@ -733,8 +768,6 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                             if (!fieldArgs.weather && defender.forcedField.weather) fieldArgs.weather = defender.forcedField.weather;
                             // Note: Attack context usually cares about terrain for damage mods (e.g. Psyspam)
                             if (!fieldArgs.terrain && defender.forcedField.terrain) fieldArgs.terrain = defender.forcedField.terrain;
-                        } else if (!fieldArgs.terrain && defender.species === 'Rillaboom' && !defender.extraLabel) {
-                            fieldArgs.terrain = 'Grassy';
                         }
 
 
@@ -753,15 +786,9 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
 
                         let intimidateEffective = false;
                         if (isIntimidateActive) {
-                            effectiveUser = clonePokeConfig(userPoke);
-                            if (!effectiveUser.boosts) effectiveUser.boosts = {};
-                            const userAbility = effectiveUser.ability;
-                            const userItem = effectiveUser.item;
-                            if (userAbility === 'Defiant') { effectiveUser.boosts.atk = (effectiveUser.boosts.atk || 0) + 1; intimidateEffective = true; }
-                            else if (userAbility === 'Competitive') { effectiveUser.boosts.spa = (effectiveUser.boosts.spa || 0) + 2; intimidateEffective = true; }
-                            else if (userAbility === 'Clear Body' || userItem === 'Clear Amulet' || userAbility === 'Full Metal Body') { }
-                            else if (userAbility === 'Hyper Cutter') { }
-                            else { effectiveUser.boosts.atk = (effectiveUser.boosts.atk || 0) - 1; intimidateEffective = true; }
+                            const applied = applyIntimidateToConfig(userPoke);
+                            effectiveUser = applied.config;
+                            intimidateEffective = applied.effective;
                         }
                         // Defer final intimidateEffective check to after move category is known (see below)
 
@@ -1332,8 +1359,6 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                         if (attacker.forcedField) {
                             if (!fieldArgs.weather && attacker.forcedField.weather) fieldArgs.weather = attacker.forcedField.weather;
                             if (!fieldArgs.terrain && attacker.forcedField.terrain) fieldArgs.terrain = attacker.forcedField.terrain;
-                        } else if (!fieldArgs.terrain && attacker.species === 'Rillaboom' && !attacker.extraLabel) {
-                            fieldArgs.terrain = 'Grassy';
                         }
 
                         // 自分側 ability variant の天候・フィールド (Drought/Grassy Surge/Orichalcum Pulse 等)
@@ -1348,22 +1373,9 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                         const isIntimidateActive = variant.forcedField?.isDefenderIntimidated || false;
                         let intimidateEffective = false;
                         if (isIntimidateActive) {
-                            const atkAbility = effectiveAttackerBase.ability;
-                            const atkItem = effectiveAttackerBase.item;
-                            if (atkAbility === 'Clear Body' || atkAbility === 'Full Metal Body' || atkAbility === 'Hyper Cutter' || atkItem === 'Clear Amulet') {
-                                // Intimidate negated
-                            } else {
-                                effectiveAttacker = clonePokeConfig(effectiveAttackerBase); // Clone base (with ranks)
-                                if (!effectiveAttacker.boosts) effectiveAttacker.boosts = {};
-                                if (atkAbility === 'Defiant') {
-                                    effectiveAttacker.boosts.atk = (effectiveAttacker.boosts.atk || 0) + 1;
-                                } else if (atkAbility === 'Competitive') {
-                                    effectiveAttacker.boosts.spa = (effectiveAttacker.boosts.spa || 0) + 2;
-                                } else {
-                                    effectiveAttacker.boosts.atk = (effectiveAttacker.boosts.atk || 0) - 1;
-                                }
-                                intimidateEffective = true;
-                            }
+                            const applied = applyIntimidateToConfig(effectiveAttackerBase);
+                            effectiveAttacker = applied.config;
+                            intimidateEffective = applied.effective;
                         }
 
                         // PROTOSYNTHESIS / QUARK DRIVE for opponent attacker

@@ -469,6 +469,11 @@ export const japaneseDict: { [key: string]: string } = {
     "Defiant": "まけんき",
     "Sheer Force": "ちからずく",
     "Dauntless Shield": "ふくつのたて",
+    "Aura Guard": "はどうのぼうご",
+    "Seed Sower": "こぼれダネ",
+    "Guard Dog": "ばんけん",
+    "Thermal Exchange": "ねつこうかん",
+    "Sharpness": "きれあじ",
 
     // Variant Labels
     "(Intimidate)": "(いかく)",
