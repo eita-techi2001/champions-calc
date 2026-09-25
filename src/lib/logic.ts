@@ -826,13 +826,20 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                             const ability = normalize(poke.ability);
                             const item = normalize(poke.item);
 
+                            // abilityOn is shared by many conditional abilities (Unburden,
+                            // Flash Fire, etc.). It must only be interpreted as a stat boost
+                            // for Protosynthesis and Quark Drive.
+                            const isProtosynthesis = ability === 'protosynthesis';
+                            const isQuarkDrive = ability === 'quarkdrive';
+                            if (!isProtosynthesis && !isQuarkDrive) return;
+
                             // Check explicit override
                             let explicitActive = poke.overrides?.abilityOn === true;
                             let active = explicitActive;
 
-                            if (ability === 'protosynthesis') {
+                            if (isProtosynthesis) {
                                 if (item === 'boosterenergy' || field.weather === 'Sun' || field.weather === 'Harsh Sunshine') active = true;
-                            } else if (ability === 'quarkdrive') {
+                            } else if (isQuarkDrive) {
                                 if (item === 'boosterenergy' || field.terrain === 'Electric') active = true;
                             }
 
@@ -1383,11 +1390,14 @@ export async function calculateDamageForConfig(baseUserPoke: UserPokemonConfig, 
                             const normalize = (s: string) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
                             const atkAbility = normalize(effectiveAttacker.ability);
                             const atkItem = normalize(effectiveAttacker.item);
-                            let paradoxActive = effectiveAttacker.overrides?.abilityOn === true;
+                            const isProtosynthesis = atkAbility === 'protosynthesis';
+                            const isQuarkDrive = atkAbility === 'quarkdrive';
+                            let paradoxActive = (isProtosynthesis || isQuarkDrive)
+                                && effectiveAttacker.overrides?.abilityOn === true;
 
-                            if (atkAbility === 'protosynthesis') {
+                            if (isProtosynthesis) {
                                 if (atkItem === 'boosterenergy' || fieldArgs.weather === 'Sun' || fieldArgs.weather === 'Harsh Sunshine') paradoxActive = true;
-                            } else if (atkAbility === 'quarkdrive') {
+                            } else if (isQuarkDrive) {
                                 if (atkItem === 'boosterenergy' || fieldArgs.terrain === 'Electric') paradoxActive = true;
                             }
 
