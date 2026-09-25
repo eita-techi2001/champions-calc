@@ -177,7 +177,7 @@ function createStarterOpponents(): MetaPokemonVariant[] {
 }
 
 /**
- * Seed the 使用率TOP50 team box from src/data/meta_top50.ts.
+ * Seed the MC仮想敵 team box from src/data/meta_top50.ts.
  * One icon is shown per set, while calculation variants share a groupId.
  */
 function createTop50Opponents(): MetaPokemonVariant[] {
@@ -198,7 +198,7 @@ function createTop50Opponents(): MetaPokemonVariant[] {
 function createTop50Box(): PokemonBox {
     // isDefault:false so it shows in the box selector (the UI hides isDefault boxes
     // except 'default') and the user can freely edit/clone it. rule 'mega' = M-A.
-    const box = createSystemBox('top50', '使用率TOP50', createTop50Opponents(), 'mega');
+    const box = createSystemBox('top50', 'MC仮想敵', createTop50Opponents(), 'mega');
     box.isDefault = false;
     return box;
 }
@@ -267,7 +267,7 @@ export function initializeBoxes(
         const starterBox = createSystemBox('starter', 'お試しチーム', starterOpponents, 'mega');
         starterBox.isDefault = false;
         boxes.push(starterBox);
-        // Add the 使用率TOP50 team box as a ready-to-use realistic opponent list
+        // Add the MC仮想敵 box as a ready-to-use ranked opponent list.
         boxes.push(createTop50Box());
         return { boxes, activeBoxId: 'top50' };
     }
@@ -304,7 +304,7 @@ export function initializeBoxes(
         saved.boxes.push(starterBox);
     }
 
-    // Ensure the 使用率TOP50 box exists for returning users; surface it once on first add.
+    // Ensure the MC仮想敵 box exists for returning users; surface it once on first add.
     // src/data/meta_top50.ts is the authoritative source for this reference list, so re-sync
     // its seeded entries on every load — otherwise edits to meta_top50.ts (species/item/etc.)
     // never reach returning users whose box was already saved to localStorage. Opponents the
@@ -314,6 +314,9 @@ export function initializeBoxes(
         saved.boxes.push(createTop50Box());
         saved.activeBoxId = 'top50';
     } else {
+        // This seeded box is authoritative; keep its display name/rule in sync too.
+        top50Box.name = 'MC仮想敵';
+        top50Box.rule = 'mega';
         const customOpponents = top50Box.opponents.filter((o: any) => {
             const oid = o.id;
             return oid && !oid.startsWith('top50-meta-');

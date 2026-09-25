@@ -1,511 +1,103 @@
-import { MetaPokemonVariant } from '../types';
+import { MetaPokemonVariant, PokemonStats } from '../types';
 
-// Pokemon Champions シーズン2 ダブル 使用率TOP50（1匹1型・採用率最上位）
-// 出典: https://champs.pokedb.tokyo/pokemon/list?season=2&rule=1
-// 取得日: 2026-05-22 23:04:55 / season 2 / double / Lv50
-// 元データ(pokemon kousatu/data/season2_double_top50.single.calc.json)の EV を
-// SP へ変換: SP = min(32, round(EV / 8))。性格・個体値31はChampions仕様。
-// メガ種族(Charizard-Mega-Y / Froslass-Mega 等)は @smogon/calc が正しい種族値で
-// ネイティブ解決するため、そのまま species に保持している。
+// Pokemon Champions シーズンM-6 / レギュレーションM-C / ダブル 使用率TOP50。
+// 出典: https://www.pokemon-zone.com/champions/ranked-seasons/doubles/
+// 取得日: 2026-09-25（サイト更新日も同日） / Lv50
+// 各順位の技・持ち物・性格・SP配分は、掲載された採用率1位を採用する。
+// メガ可能種は、最上位メガストーンの所持率が70%以上なら対応メガ形態のみ、
+// 70%未満なら通常形態と対応メガ形態を両方登録する。
+
+type SpTuple = [hp: number, atk: number, def: number, spa: number, spd: number, spe: number];
+
+function mcSet(
+    rank: number,
+    species: string,
+    item: string,
+    nature: string,
+    ability: string,
+    sp: SpTuple,
+    moves: string[],
+    details: string,
+): MetaPokemonVariant {
+    const [hp, atk, def, spa, spd, spe] = sp;
+    const evs: PokemonStats = { hp, atk, def, spa, spd, spe };
+    return { species, item, nature, ability, evs, moves, remarks: `M-Cダブル #${rank} / ${details}` };
+}
+
 export const MetaTop50: MetaPokemonVariant[] = [
-    {
-        // #1 イダイトウ (オス)  (SP合計 66)
-        species: "Basculegion",
-        item: "Choice Scarf",
-        nature: "Adamant",
-        ability: "Adaptability",
-        evs: { hp: 2, atk: 32, def: 0, spa: 0, spd: 0, spe: 32 },
-        moves: ["Last Respects", "Aqua Jet", "Wave Crash", "Protect"],
-        remarks: "AS + h (採用率30.4%)",
-    },
-    {
-        // #2 ガブリアス  (SP合計 66)
-        species: "Garchomp",
-        item: "Sitrus Berry",
-        nature: "Adamant",
-        ability: "Rough Skin",
-        evs: { hp: 2, atk: 32, def: 0, spa: 0, spd: 0, spe: 32 },
-        moves: ["Earthquake", "Dragon Claw", "Rock Slide", "Protect"],
-        remarks: "AS + h (採用率24.7%)",
-    },
-    {
-        // #3 ドドゲザン  (SP合計 66)
-        species: "Kingambit",
-        item: "Chople Berry",
-        nature: "Adamant",
-        ability: "Defiant",
-        evs: { hp: 32, atk: 32, def: 0, spa: 0, spd: 2, spe: 0 },
-        moves: ["Sucker Punch", "Kowtow Cleave", "Protect", "Iron Head"],
-        remarks: "HA + d (採用率13.9%)",
-    },
-    {
-        // #4 リザードン  (SP合計 66)
-        species: "Charizard-Mega-Y",
-        item: "Charizardite Y",
-        nature: "Modest",
-        ability: "Drought",
-        evs: { hp: 2, atk: 0, def: 0, spa: 32, spd: 0, spe: 32 },
-        moves: ["Protect", "Heat Wave", "Solar Beam", "Weather Ball"],
-        remarks: "CS + h (採用率20.5%)",
-    },
-    {
-        // #5 オオニューラ  (SP合計 66)
-        species: "Sneasler",
-        item: "White Herb",
-        nature: "Jolly",
-        ability: "Unburden",
-        evs: { hp: 2, atk: 32, def: 0, spa: 0, spd: 0, spe: 32 },
-        moves: ["Close Combat", "Dire Claw", "Fake Out", "Protect"],
-        remarks: "AS + h (採用率44.4%)",
-    },
-    {
-        // #6 エルフーン  (SP合計 66)
-        species: "Whimsicott",
-        item: "Focus Sash",
-        nature: "Timid",
-        ability: "Prankster",
-        evs: { hp: 2, atk: 0, def: 0, spa: 32, spd: 0, spe: 32 },
-        moves: ["Tailwind", "Moonblast", "Encore", "Protect"],
-        remarks: "CS + h (採用率23.7%)",
-    },
-    {
-        // #7 リキキリン  (SP合計 66)
-        species: "Farigiraf",
-        item: "Sitrus Berry",
-        nature: "Bold",
-        ability: "Armor Tail",
-        evs: { hp: 32, atk: 0, def: 23, spa: 0, spd: 11, spe: 0 },
-        moves: ["Trick Room", "Psychic", "Helping Hand", "Protect"],
-        remarks: "HB + d (採用率8.3%)",
-    },
-    {
-        // #8 ガオガエン  (SP合計 66)
-        species: "Incineroar",
-        item: "Sitrus Berry",
-        nature: "Careful",
-        ability: "Intimidate",
-        evs: { hp: 32, atk: 0, def: 14, spa: 0, spd: 20, spe: 0 },
-        moves: ["Fake Out", "Parting Shot", "Flare Blitz", "Throat Chop"],
-        remarks: "HD + b (採用率7.2%)",
-    },
-    {
-        // #9 ニンフィア  (SP合計 66)
-        species: "Sylveon",
-        item: "Fairy Feather",
-        nature: "Modest",
-        ability: "Pixilate",
-        evs: { hp: 32, atk: 0, def: 2, spa: 32, spd: 0, spe: 0 },
-        moves: ["Hyper Voice", "Quick Attack", "Detect", "Hyper Beam"],
-        remarks: "HC + b (採用率15.1%)",
-    },
-    {
-        // #10 ヤバソチャ  (SP合計 66)
-        species: "Sinistcha",
-        item: "Sitrus Berry",
-        nature: "Bold",
-        ability: "Hospitality",
-        evs: { hp: 32, atk: 0, def: 14, spa: 0, spd: 20, spe: 0 },
-        moves: ["Matcha Gotcha", "Rage Powder", "Trick Room", "Life Dew"],
-        remarks: "HD + b (採用率16.1%)",
-    },
-    {
-        // #11 プテラ  (SP合計 66)
-        species: "Aerodactyl-Mega",
-        item: "Aerodactylite",
-        nature: "Jolly",
-        ability: "Tough Claws",
-        evs: { hp: 2, atk: 32, def: 0, spa: 0, spd: 0, spe: 32 },
-        moves: ["Rock Slide", "Tailwind", "Dual Wingbeat", "Protect"],
-        remarks: "AS + h (採用率42.4%)",
-    },
-    {
-        // #12 ブリジュラス  (SP合計 66)
-        species: "Archaludon",
-        item: "Leftovers",
-        nature: "Modest",
-        ability: "Stamina",
-        evs: { hp: 2, atk: 0, def: 0, spa: 32, spd: 0, spe: 32 },
-        moves: ["Flash Cannon", "Electro Shot", "Protect", "Dragon Pulse"],
-        remarks: "CS + h (採用率14.9%)",
-    },
-    {
-        // #13 キラフロル  (SP合計 66)
-        species: "Glimmora",
-        item: "Focus Sash",
-        nature: "Modest",
-        ability: "Toxic Debris",
-        evs: { hp: 2, atk: 0, def: 0, spa: 32, spd: 0, spe: 32 },
-        moves: ["Power Gem", "Sludge Bomb", "Earth Power", "Spiky Shield"],
-        remarks: "CS + h (採用率42.4%)",
-    },
-    {
-        // #14 ペリッパー  (SP合計 66)
-        species: "Pelipper",
-        item: "Focus Sash",
-        nature: "Modest",
-        ability: "Drizzle",
-        evs: { hp: 2, atk: 0, def: 0, spa: 32, spd: 0, spe: 32 },
-        moves: ["Hurricane", "Weather Ball", "Tailwind", "Wide Guard"],
-        remarks: "CS + h (採用率24.0%)",
-    },
-    {
-        // #15 フラエッテ:永遠  (SP合計 66)
-        species: "Floette-Mega",
-        item: "",
-        nature: "Modest",
-        ability: "Fairy Aura",
-        evs: { hp: 2, atk: 0, def: 0, spa: 32, spd: 0, spe: 32 },
-        moves: ["Protect", "Dazzling Gleam", "Moonblast", "Ruination"],
-        remarks: "CS + h (採用率28.7%)",
-    },
-    {
-        // #16 ヤミラミ  (SP合計 57)
-        species: "Sableye",
-        item: "Roseli Berry",
-        nature: "Careful",
-        ability: "Prankster",
-        evs: { hp: 32, atk: 0, def: 0, spa: 0, spd: 25, spe: 0 },
-        moves: ["Encore", "Light Screen", "Rain Dance", "Reflect"],
-        remarks: "HD (採用率31.1%)",
-    },
-    {
-        // #17 カメックス  (SP合計 66)
-        species: "Blastoise-Mega",
-        item: "Blastoisinite",
-        nature: "Modest",
-        ability: "Mega Launcher",
-        evs: { hp: 32, atk: 0, def: 2, spa: 32, spd: 0, spe: 0 },
-        moves: ["Water Spout", "Dark Pulse", "Fake Out", "Aura Sphere"],
-        remarks: "HC + b (採用率24.8%)",
-    },
-    {
-        // #18 カイリュー  (SP合計 66)
-        species: "Dragonite-Mega",
-        item: "",
-        nature: "Modest",
-        ability: "Inner Focus",
-        evs: { hp: 2, atk: 0, def: 0, spa: 32, spd: 0, spe: 32 },
-        moves: ["Protect", "Tailwind", "Extreme Speed", "Hurricane"],
-        remarks: "CS + h (採用率39.7%)",
-    },
-    {
-        // #19 バンギラス  (SP合計 66)
-        species: "Tyranitar",
-        item: "Tyranitarite",
-        nature: "Adamant",
-        ability: "Sand Stream",
-        evs: { hp: 2, atk: 32, def: 0, spa: 0, spd: 0, spe: 32 },
-        moves: ["Rock Slide", "Knock Off", "Protect", "Low Kick"],
-        remarks: "AS + h (採用率16.1%)",
-    },
-    {
-        // #20 フシギバナ  (SP合計 66)
-        species: "Venusaur-Mega",
-        item: "Venusaurite",
-        nature: "Modest",
-        ability: "Thick Fat",
-        evs: { hp: 2, atk: 0, def: 0, spa: 32, spd: 0, spe: 32 },
-        moves: ["Sludge Bomb", "Protect", "Earth Power", "Giga Drain"],
-        remarks: "CS + h (採用率15.9%)",
-    },
-    {
-        // #21 ウォッシュロトム  (SP合計 66)
-        species: "Rotom-Wash",
-        item: "Sitrus Berry",
-        nature: "Modest",
-        ability: "Levitate",
-        evs: { hp: 2, atk: 0, def: 0, spa: 32, spd: 0, spe: 32 },
-        moves: ["Hydro Pump", "Thunderbolt", "Will-O-Wisp", "Protect"],
-        remarks: "CS + h (採用率11.9%)",
-    },
-    {
-        // #22 コータス  (SP合計 66)
-        species: "Torkoal",
-        item: "Charcoal",
-        nature: "Quiet",
-        ability: "Drought",
-        evs: { hp: 32, atk: 0, def: 0, spa: 32, spd: 2, spe: 0 },
-        moves: ["Eruption", "Protect", "Weather Ball", "Heat Wave"],
-        remarks: "HC + d (採用率42.6%)",
-    },
-    {
-        // #23 ガルーラ  (SP合計 66)
-        species: "Kangaskhan-Mega",
-        item: "Kangaskhanite",
-        nature: "Adamant",
-        ability: "Parental Bond",
-        evs: { hp: 32, atk: 32, def: 1, spa: 0, spd: 1, spe: 0 },
-        moves: ["Fake Out", "Double-Edge", "Ice Punch", "Last Resort"],
-        remarks: "HA + bd (採用率25.7%)",
-    },
-    {
-        // #24 ミロカロス  (SP合計 66)
-        species: "Milotic",
-        item: "Leftovers",
-        nature: "Bold",
-        ability: "Competitive",
-        evs: { hp: 31, atk: 0, def: 21, spa: 1, spd: 12, spe: 1 },
-        moves: ["Scald", "Protect", "Icy Wind", "Recover"],
-        remarks: "HB + cds (採用率6.3%)",
-    },
-    {
-        // #25 ゲンガー  (SP合計 66)
-        species: "Gengar-Mega",
-        item: "Gengarite",
-        nature: "Timid",
-        ability: "Shadow Tag",
-        evs: { hp: 2, atk: 0, def: 0, spa: 32, spd: 0, spe: 32 },
-        moves: ["Shadow Ball", "Protect", "Perish Song", "Disable"],
-        remarks: "CS + h (採用率20.8%)",
-    },
-    {
-        // #26 ハッサム  (SP合計 66)
-        species: "Scizor-Mega",
-        item: "Scizorite",
-        nature: "Adamant",
-        ability: "Technician",
-        evs: { hp: 32, atk: 32, def: 0, spa: 0, spd: 2, spe: 0 },
-        moves: ["Bullet Punch", "Protect", "Bug Bite", "Swords Dance"],
-        remarks: "HA + d (採用率23.1%)",
-    },
-    {
-        // #27 ファイアロー  (SP合計 66)
-        species: "Talonflame",
-        item: "Sharp Beak",
-        nature: "Jolly",
-        ability: "Gale Wings",
-        evs: { hp: 2, atk: 32, def: 0, spa: 0, spd: 0, spe: 32 },
-        moves: ["Tailwind", "Protect", "Flare Blitz", "Acrobatics"],
-        remarks: "AS + h (採用率40.6%)",
-    },
-    {
-        // #28 サーナイト  (SP合計 66)
-        species: "Gardevoir-Mega",
-        item: "Gardevoirite",
-        nature: "Modest",
-        ability: "Pixilate",
-        evs: { hp: 2, atk: 0, def: 0, spa: 32, spd: 0, spe: 32 },
-        moves: ["Hyper Voice", "Protect", "Psychic", "Trick Room"],
-        remarks: "CS + h (採用率13.8%)",
-    },
-    {
-        // #29 ニョロトノ  (SP合計 66)
-        species: "Politoed",
-        item: "Sitrus Berry",
-        nature: "Calm",
-        ability: "Drizzle",
-        evs: { hp: 32, atk: 0, def: 11, spa: 0, spd: 20, spe: 3 },
-        moves: ["Weather Ball", "Protect", "Perish Song", "Encore"],
-        remarks: "HD + bs (採用率17.0%)",
-    },
-    {
-        // #30 ユキメノコ  (SP合計 66)
-        species: "Froslass-Mega",
-        item: "",
-        nature: "Timid",
-        ability: "Snow Cloak",
-        evs: { hp: 2, atk: 0, def: 0, spa: 32, spd: 0, spe: 32 },
-        moves: ["Blizzard", "Shadow Ball", "Protect", "Aurora Veil"],
-        remarks: "CS + h (採用率33.2%)",
-    },
-    {
-        // #31 アーマーガア  (SP合計 66)
-        species: "Corviknight",
-        item: "Leftovers",
-        nature: "Impish",
-        ability: "Mirror Armor",
-        evs: { hp: 27, atk: 11, def: 1, spa: 0, spd: 5, spe: 22 },
-        moves: ["Brave Bird", "Tailwind", "Roost", "Iron Head"],
-        remarks: "HS + abd (採用率11.7%)",
-    },
-    {
-        // #32 イッカネズミ  (SP合計 66)
-        species: "Maushold",
-        item: "Kasib Berry",
-        nature: "Jolly",
-        ability: "Friend Guard",
-        evs: { hp: 32, atk: 0, def: 2, spa: 0, spd: 0, spe: 32 },
-        moves: ["Follow Me", "Protect", "Super Fang", "Encore"],
-        remarks: "HS + b (採用率13.9%)",
-    },
-    {
-        // #33 ドリュウズ  (SP合計 66)
-        species: "Excadrill",
-        item: "Focus Sash",
-        nature: "Adamant",
-        ability: "Sand Rush",
-        evs: { hp: 2, atk: 32, def: 0, spa: 0, spd: 0, spe: 32 },
-        moves: ["Iron Head", "Protect", "Rock Slide", "Earthquake"],
-        remarks: "AS + h (採用率50.3%)",
-    },
-    {
-        // #34 キュウコン (アローラ)  (SP合計 66)
-        species: "Ninetales-Alola",
-        item: "Never-Melt Ice",
-        nature: "Timid",
-        ability: "Snow Warning",
-        evs: { hp: 2, atk: 0, def: 0, spa: 32, spd: 0, spe: 32 },
-        moves: ["Blizzard", "Freeze-Dry", "Protect", "Aurora Veil"],
-        remarks: "CS + h (採用率23.9%)",
-    },
-    {
-        // #35 ギルガルド  (SP合計 66)
-        species: "Aegislash-Both",
-        item: "Spell Tag",
-        nature: "Adamant",
-        ability: "Stance Change",
-        evs: { hp: 2, atk: 32, def: 0, spa: 0, spd: 0, spe: 32 },
-        moves: ["Shadow Sneak", "King's Shield", "Poltergeist", "Iron Head"],
-        remarks: "AS + h (採用率23.5%)",
-    },
-    {
-        // #36 スコヴィラン  (SP合計 66)
-        species: "Scovillain-Mega",
-        item: "",
-        nature: "Calm",
-        ability: "Chlorophyll",
-        evs: { hp: 32, atk: 0, def: 19, spa: 0, spd: 15, spe: 0 },
-        moves: ["Rage Powder", "Protect", "Leech Seed", "Overheat"],
-        remarks: "HB + d (採用率24.5%)",
-    },
-    {
-        // #37 ジャラランガ  (SP合計 66)
-        species: "Kommo-o",
-        item: "Leftovers",
-        nature: "Modest",
-        ability: "Soundproof",
-        evs: { hp: 2, atk: 0, def: 0, spa: 32, spd: 0, spe: 32 },
-        moves: ["Clanging Scales", "Protect", "Aura Sphere", "Clangorous Soul"],
-        remarks: "CS + h (採用率28.6%)",
-    },
-    {
-        // #38 エルレイド  (SP合計 66)
-        species: "Gallade",
-        item: "Focus Sash",
-        nature: "Adamant",
-        ability: "Sharpness",
-        evs: { hp: 2, atk: 32, def: 0, spa: 0, spd: 0, spe: 32 },
-        moves: ["Sacred Sword", "Psycho Cut", "Leaf Blade", "Protect"],
-        remarks: "AS + h (採用率54.4%)",
-    },
-    {
-        // #39 ビビヨン  (SP合計 66)
-        species: "Vivillon",
-        item: "Choice Scarf",
-        nature: "Timid",
-        ability: "Compound Eyes",
-        evs: { hp: 0, atk: 0, def: 24, spa: 5, spd: 5, spe: 32 },
-        moves: ["Sleep Powder", "Hurricane", "Rage Powder", "Tailwind"],
-        remarks: "BS + cd (採用率34.3%)",
-    },
-    {
-        // #40 アシレーヌ  (SP合計 66)
-        species: "Primarina",
-        item: "Mystic Water",
-        nature: "Modest",
-        ability: "Liquid Voice",
-        evs: { hp: 32, atk: 0, def: 2, spa: 32, spd: 0, spe: 0 },
-        moves: ["Hyper Voice", "Protect", "Moonblast", "Calm Mind"],
-        remarks: "HC + b (採用率13.3%)",
-    },
-    {
-        // #41 ミミロップ  (SP合計 66)
-        species: "Lopunny-Mega",
-        item: "Lopunnite",
-        nature: "Jolly",
-        ability: "Scrappy",
-        evs: { hp: 2, atk: 32, def: 0, spa: 0, spd: 0, spe: 32 },
-        moves: ["Fake Out", "Close Combat", "Encore", "Triple Axel"],
-        remarks: "AS + h (採用率43.9%)",
-    },
-    {
-        // #42 アマージョ  (SP合計 66)
-        species: "Tsareena",
-        item: "Choice Scarf",
-        nature: "Adamant",
-        ability: "Queenly Majesty",
-        evs: { hp: 2, atk: 32, def: 0, spa: 0, spd: 0, spe: 32 },
-        moves: ["Triple Axel", "Trop Kick", "Protect", "Low Kick"],
-        remarks: "AS + h (採用率30.0%)",
-    },
-    {
-        // #43 サザンドラ  (SP合計 66)
-        species: "Hydreigon",
-        item: "Choice Scarf",
-        nature: "Modest",
-        ability: "Levitate",
-        evs: { hp: 2, atk: 0, def: 0, spa: 32, spd: 0, spe: 32 },
-        moves: ["Dark Pulse", "Draco Meteor", "Snarl", "Heat Wave"],
-        remarks: "CS + h (採用率32.0%)",
-    },
-    {
-        // #44 メガニウム  (SP合計 66)
-        species: "Meganium-Mega",
-        item: "",
-        nature: "Modest",
-        ability: "Overgrow",
-        evs: { hp: 32, atk: 0, def: 0, spa: 32, spd: 0, spe: 2 },
-        moves: ["Solar Beam", "Dazzling Gleam", "Weather Ball", "Protect"],
-        remarks: "HC + s (採用率30.3%)",
-    },
-    {
-        // #45 バクフーン (ヒスイ)  (SP合計 66)
-        species: "Typhlosion",
-        item: "Choice Scarf",
-        nature: "Modest",
-        ability: "Frisk",
-        evs: { hp: 2, atk: 0, def: 0, spa: 32, spd: 0, spe: 32 },
-        moves: ["Eruption", "Shadow Ball", "Heat Wave", "Protect"],
-        remarks: "CS + h (採用率66.2%)",
-    },
-    {
-        // #46 バクーダ  (SP合計 66)
-        species: "Camerupt-Mega",
-        item: "Cameruptite",
-        nature: "Quiet",
-        ability: "Sheer Force",
-        evs: { hp: 32, atk: 0, def: 2, spa: 32, spd: 0, spe: 0 },
-        moves: ["Earth Power", "Protect", "Heat Wave", "Ancient Power"],
-        remarks: "HC + b (採用率73.3%)",
-    },
-    {
-        // #47 ソウブレイズ  (SP合計 66)
-        species: "Ceruledge",
-        item: "Focus Sash",
-        nature: "Adamant",
-        ability: "Flash Fire",
-        evs: { hp: 2, atk: 32, def: 0, spa: 0, spd: 0, spe: 32 },
-        moves: ["Bitter Blade", "Shadow Sneak", "Protect", "Swords Dance"],
-        remarks: "AS + h (採用率13.1%)",
-    },
-    {
-        // #48 ケケンカニ  (SP合計 66)
-        species: "Crabominable-Mega",
-        item: "",
-        nature: "Brave",
-        ability: "Hyper Cutter",
-        evs: { hp: 32, atk: 32, def: 2, spa: 0, spd: 0, spe: 0 },
-        moves: ["Ice Hammer", "Drain Punch", "Protect", "Mach Punch"],
-        remarks: "HA + b (採用率58.9%)",
-    },
-    {
-        // #49 マスカーニャ  (SP合計 66)
-        species: "Meowscarada",
-        item: "Choice Scarf",
-        nature: "Adamant",
-        ability: "Protean",
-        evs: { hp: 2, atk: 32, def: 0, spa: 0, spd: 0, spe: 32 },
-        moves: ["Flower Trick", "Triple Axel", "Knock Off", "U-turn"],
-        remarks: "AS + h (採用率50.8%)",
-    },
-    {
-        // #50 ゾロアーク (ヒスイ)  (SP合計 66)
-        species: "Zoroark",
-        item: "Choice Scarf",
-        nature: "Modest",
-        ability: "Illusion",
-        evs: { hp: 2, atk: 0, def: 0, spa: 32, spd: 0, spe: 32 },
-        moves: ["Icy Wind", "Shadow Ball", "Hyper Voice", "Bitter Malice"],
-        remarks: "CS + h (採用率50.8%)",
-    },
+    mcSet(1, 'Rillaboom', 'Miracle Seed', 'Adamant', 'Grassy Surge', [32, 32, 0, 0, 0, 2], ['Grassy Glide', 'Fake Out', 'Wood Hammer', 'High Horsepower'], '道具56.8% / 性格84.9% / 配分10.7%'),
+    mcSet(2, 'Sneasler', 'White Herb', 'Adamant', 'Unburden', [2, 32, 0, 0, 0, 32], ['Close Combat', 'Dire Claw', 'Protect', 'Fake Out'], '道具29.2% / 性格63.0% / 配分46.6%'),
+    mcSet(3, 'Salamence-Mega', 'Salamencite', 'Timid', 'Aerilate', [2, 0, 0, 32, 0, 32], ['Protect', 'Hyper Voice', 'Tailwind', 'Draco Meteor'], 'Salamencite 98.0%（70%以上・メガのみ） / 性格50.5% / 配分43.8%'),
+    mcSet(4, 'Incineroar', 'Sitrus Berry', 'Careful', 'Intimidate', [32, 0, 14, 0, 20, 0], ['Fake Out', 'Flare Blitz', 'Parting Shot', 'Darkest Lariat'], '道具64.4% / 性格37.7% / 配分9.2%'),
+    mcSet(5, 'Indeedee-F', 'Colbur Berry', 'Relaxed', 'Psychic Surge', [32, 0, 32, 0, 2, 0], ['Follow Me', 'Trick Room', 'Helping Hand', 'Psychic'], '道具27.9% / 性格43.5% / 配分53.3%'),
+    mcSet(6, 'Kingambit', 'Chople Berry', 'Adamant', 'Defiant', [32, 32, 0, 0, 2, 0], ['Kowtow Cleave', 'Sucker Punch', 'Iron Head', 'Protect'], '道具43.2% / 性格81.6% / 配分19.6%'),
+    mcSet(7, 'Basculegion', 'Choice Scarf', 'Adamant', 'Adaptability', [2, 32, 0, 0, 0, 32], ['Last Respects', 'Wave Crash', 'Aqua Jet', 'Protect'], '道具45.5% / 性格54.0% / 配分37.4%'),
+    mcSet(8, 'Golisopod-Mega', 'Golisopite', 'Adamant', 'Tough Claws', [32, 32, 0, 0, 2, 0], ['Leech Life', 'Iron Head', 'Protect', 'Swords Dance'], 'Golisopite 98.5%（70%以上・メガのみ） / 性格59.6% / 配分44.1%'),
+
+    // Garchompite Z 45.0%: 70%未満なので通常＋メガZ。
+    mcSet(9, 'Garchomp', 'Life Orb', 'Modest', 'Rough Skin', [2, 32, 0, 0, 0, 32], ['Protect', 'Rock Slide', 'Dragon Claw', 'Earthquake'], '通常 / Garchompite Z 45.0%（70%未満） / 非メガ道具27.0% / 性格34.2% / 配分25.0%'),
+    mcSet(9, 'Garchomp-Mega-Z', 'Garchompite Z', 'Modest', 'Levitate', [2, 32, 0, 0, 0, 32], ['Protect', 'Rock Slide', 'Dragon Claw', 'Earthquake'], 'メガZ / Garchompite Z 45.0%（70%未満） / 性格34.2% / 配分25.0%'),
+
+    mcSet(10, 'Gholdengo', 'Life Orb', 'Modest', 'Good as Gold', [2, 0, 0, 32, 0, 32], ['Make It Rain', 'Shadow Ball', 'Protect', 'Nasty Plot'], '道具77.4% / 性格63.6% / 配分22.7%'),
+    mcSet(11, 'Pelipper', 'Focus Sash', 'Modest', 'Drizzle', [2, 0, 0, 32, 0, 32], ['Hurricane', 'Weather Ball', 'Tailwind', 'Wide Guard'], '道具47.5% / 性格56.7% / 配分30.2%'),
+    mcSet(12, 'Archaludon', 'Leftovers', 'Modest', 'Stamina', [32, 0, 0, 1, 29, 4], ['Electro Shot', 'Protect', 'Flash Cannon', 'Dragon Pulse'], '道具87.0% / 性格51.9% / 配分4.7%'),
+    mcSet(13, 'Milotic', 'Leftovers', 'Modest', 'Competitive', [32, 0, 32, 0, 2, 0], ['Protect', 'Scald', 'Ice Beam', 'Icy Wind'], '道具63.6% / 性格34.4% / 配分8.6%'),
+    mcSet(14, 'Farigiraf', 'Sitrus Berry', 'Bold', 'Armor Tail', [27, 0, 20, 0, 19, 0], ['Trick Room', 'Helping Hand', 'Psychic', 'Protect'], '道具59.6% / 性格35.6% / 配分7.8%'),
+    mcSet(15, 'Charizard-Mega-Y', 'Charizardite Y', 'Modest', 'Drought', [2, 0, 0, 32, 0, 32], ['Protect', 'Heat Wave', 'Weather Ball', 'Solar Beam'], 'Charizardite Y 93.6%（70%以上・メガYのみ） / 性格60.2% / 配分28.4%'),
+    mcSet(16, 'Raichu-Mega-Y', 'Raichunite Y', 'Timid', 'Surge Surfer', [2, 0, 0, 32, 0, 32], ['Protect', 'Zap Cannon', 'Focus Blast', 'Fake Out'], 'Raichunite Y 83.4%（70%以上・メガYのみ） / 性格83.3% / 配分20.9%'),
+    mcSet(17, 'Gardevoir-Mega', 'Gardevoirite', 'Modest', 'Pixilate', [2, 0, 0, 32, 0, 32], ['Hyper Voice', 'Protect', 'Expanding Force', 'Trick Room'], 'Gardevoirite 97.1%（70%以上・メガのみ） / 性格76.6% / 配分19.8%'),
+    mcSet(18, 'Arcanine-Hisui', 'Focus Sash', 'Jolly', 'Rock Head', [2, 32, 0, 0, 0, 32], ['Flare Blitz', 'Head Smash', 'Protect', 'Extreme Speed'], '道具90.7% / 性格78.6% / 配分66.8%'),
+    mcSet(19, 'Sylveon', 'Fairy Feather', 'Modest', 'Pixilate', [32, 0, 2, 32, 0, 0], ['Hyper Voice', 'Hyper Beam', 'Quick Attack', 'Detect'], '道具86.8% / 性格80.9% / 配分11.2%'),
+    mcSet(20, 'Tyranitar-Mega', 'Tyranitarite', 'Adamant', 'Sand Stream', [2, 32, 0, 0, 0, 32], ['Rock Slide', 'Knock Off', 'Protect', 'Low Kick'], 'Tyranitarite 70.3%（70%以上・メガのみ） / 性格49.9% / 配分19.2%'),
+    mcSet(21, 'Whimsicott', 'Focus Sash', 'Timid', 'Prankster', [2, 0, 0, 32, 0, 32], ['Tailwind', 'Moonblast', 'Encore', 'Protect'], '道具77.2% / 性格72.3% / 配分52.5%'),
+    mcSet(22, 'Armarouge', 'Life Orb', 'Modest', 'Flash Fire', [32, 0, 0, 32, 2, 0], ['Expanding Force', 'Armor Cannon', 'Protect', 'Trick Room'], '道具50.5% / 性格54.9% / 配分20.7%'),
+    mcSet(23, 'Staraptor-Mega', 'Staraptite', 'Jolly', 'Intimidate', [2, 32, 0, 0, 0, 32], ['Close Combat', 'Protect', 'Brave Bird', 'Tailwind'], 'Staraptite 82.6%（70%以上・メガのみ） / 性格81.8% / 配分14.9%'),
+    mcSet(24, 'Metagross-Mega', 'Metagrossite', 'Adamant', 'Tough Claws', [2, 32, 0, 0, 0, 32], ['Psychic Fangs', 'Protect', 'Steel Roller', 'Iron Head'], 'Metagrossite 90.5%（70%以上・メガのみ） / 性格50.1% / 配分24.4%'),
+    mcSet(25, 'Sinistcha', 'Sitrus Berry', 'Bold', 'Hospitality', [32, 0, 14, 0, 20, 0], ['Matcha Gotcha', 'Rage Powder', 'Trick Room', 'Protect'], '道具29.9% / 性格43.5% / 配分17.1%'),
+    mcSet(26, 'Torkoal', 'Charcoal', 'Quiet', 'Drought', [32, 0, 0, 32, 2, 0], ['Eruption', 'Protect', 'Weather Ball', 'Earth Power'], '道具84.6% / 性格86.9% / 配分47.1%'),
+    mcSet(27, 'Indeedee', 'Choice Scarf', 'Modest', 'Psychic Surge', [2, 0, 0, 32, 0, 32], ['Expanding Force', 'Mystical Fire', 'Trick', 'Protect'], '道具60.5% / 性格58.8% / 配分52.6%'),
+
+    // Excadrite 1.0%: 70%未満なので通常＋メガ。
+    mcSet(28, 'Excadrill', 'Focus Sash', 'Adamant', 'Sand Rush', [2, 32, 0, 0, 0, 32], ['Iron Head', 'Protect', 'Rock Slide', 'High Horsepower'], '通常 / Excadrite 1.0%（70%未満） / 非メガ道具85.1% / 性格68.9% / 配分58.8%'),
+    mcSet(28, 'Excadrill-Mega', 'Excadrite', 'Adamant', 'Sand Rush', [2, 32, 0, 0, 0, 32], ['Iron Head', 'Protect', 'Rock Slide', 'High Horsepower'], 'メガ / Excadrite 1.0%（70%未満） / 性格68.9% / 配分58.8%'),
+
+    mcSet(29, 'Floette-Mega', 'Floettite', 'Modest', 'Fairy Aura', [2, 0, 0, 32, 0, 32], ['Protect', 'Dazzling Gleam', 'Moonblast', 'Calm Mind'], 'Floettite 98.5%（70%以上・メガのみ） / 性格67.0% / 配分18.5%'),
+    mcSet(30, 'Volcarona', 'Grassy Seed', 'Modest', 'Flame Body', [32, 0, 32, 0, 2, 0], ['Protect', 'Quiver Dance', 'Heat Wave', 'Rage Powder'], '道具42.1% / 性格46.7% / 配分10.3%'),
+    mcSet(31, 'Politoed', 'Sitrus Berry', 'Calm', 'Drizzle', [32, 0, 2, 32, 0, 0], ['Protect', 'Weather Ball', 'Ice Beam', 'Perish Song'], '道具50.3% / 性格40.2% / 配分17.0%'),
+    mcSet(32, 'Lucario-Mega-Z', 'Lucarionite Z', 'Modest', 'Aura Guard', [2, 0, 0, 32, 0, 32], ['Aura Sphere', 'Flash Cannon', 'Detect', 'Protect'], 'Lucarionite Z 93.7%（70%以上・メガZのみ） / 性格47.4% / 配分33.2%'),
+    mcSet(33, 'Grimmsnarl', 'Light Clay', 'Careful', 'Prankster', [32, 0, 19, 0, 15, 0], ['Light Screen', 'Reflect', 'Parting Shot', 'Spirit Break'], '道具89.7% / 性格50.9% / 配分21.1%'),
+    mcSet(34, 'Swampert-Mega', 'Swampertite', 'Adamant', 'Swift Swim', [2, 32, 0, 0, 0, 32], ['Protect', 'Wave Crash', 'Ice Punch', 'Earthquake'], 'Swampertite 90.7%（70%以上・メガのみ） / 性格84.7% / 配分29.6%'),
+    mcSet(35, 'Froslass-Mega', 'Froslassite', 'Timid', 'Snow Cloak', [2, 0, 0, 32, 0, 32], ['Blizzard', 'Protect', 'Shadow Ball', 'Aurora Veil'], 'Froslassite 99.1%（70%以上・メガのみ） / 性格75.0% / 配分30.1%'),
+    mcSet(36, 'Baxcalibur-Mega', 'Baxcalibrite', 'Adamant', 'Thermal Exchange', [2, 32, 0, 0, 0, 32], ['Glaive Rush', 'Protect', 'Ice Shard', 'Icicle Crash'], 'Baxcalibrite 77.1%（70%以上・メガのみ） / 性格80.6% / 配分11.5%'),
+    mcSet(37, 'Gengar-Mega', 'Gengarite', 'Modest', 'Shadow Tag', [2, 0, 0, 32, 0, 32], ['Shadow Ball', 'Protect', 'Sludge Bomb', 'Perish Song'], 'Gengarite 89.6%（70%以上・メガのみ） / 性格49.5% / 配分19.5%'),
+    mcSet(38, 'Ninetales-Alola', 'Light Clay', 'Timid', 'Snow Warning', [2, 0, 0, 32, 0, 32], ['Blizzard', 'Aurora Veil', 'Protect', 'Freeze-Dry'], '道具43.4% / 性格79.9% / 配分31.3%'),
+
+    // Dragoninite 69.2%: 70%未満なので通常＋メガ。
+    mcSet(39, 'Dragonite', 'Life Orb', 'Modest', 'Multiscale', [2, 0, 0, 32, 0, 32], ['Protect', 'Dragon Pulse', 'Heat Wave', 'Extreme Speed'], '通常 / Dragoninite 69.2%（70%未満） / 非メガ道具12.0% / 性格62.8% / 配分38.8%'),
+    mcSet(39, 'Dragonite-Mega', 'Dragoninite', 'Modest', 'Inner Focus', [2, 0, 0, 32, 0, 32], ['Protect', 'Dragon Pulse', 'Heat Wave', 'Extreme Speed'], 'メガ / Dragoninite 69.2%（70%未満） / 性格62.8% / 配分38.8%'),
+
+    // Glimmoranite 48.9%: 70%未満なので通常＋メガ。
+    mcSet(40, 'Glimmora', 'Focus Sash', 'Modest', 'Toxic Debris', [2, 0, 0, 32, 0, 32], ['Power Gem', 'Spiky Shield', 'Earth Power', 'Sludge Bomb'], '通常 / Glimmoranite 48.9%（70%未満） / 非メガ道具39.6% / 性格49.7% / 配分45.3%'),
+    mcSet(40, 'Glimmora-Mega', 'Glimmoranite', 'Modest', 'Toxic Debris', [2, 0, 0, 32, 0, 32], ['Power Gem', 'Spiky Shield', 'Earth Power', 'Sludge Bomb'], 'メガ / Glimmoranite 48.9%（70%未満） / 性格49.7% / 配分45.3%'),
+
+    // Aerodactylite 37.5%: 70%未満なので通常＋メガ。
+    mcSet(41, 'Aerodactyl', 'Focus Sash', 'Jolly', 'Unnerve', [2, 32, 0, 0, 0, 32], ['Rock Slide', 'Tailwind', 'Dual Wingbeat', 'Wide Guard'], '通常 / Aerodactylite 37.5%（70%未満） / 非メガ道具46.8% / 性格83.6% / 配分48.8%'),
+    mcSet(41, 'Aerodactyl-Mega', 'Aerodactylite', 'Jolly', 'Tough Claws', [2, 32, 0, 0, 0, 32], ['Rock Slide', 'Tailwind', 'Dual Wingbeat', 'Wide Guard'], 'メガ / Aerodactylite 37.5%（70%未満） / 性格83.6% / 配分48.8%'),
+
+    // Venusaurite 16.9%: 70%未満なので通常＋メガ。
+    mcSet(42, 'Venusaur', 'Focus Sash', 'Modest', 'Chlorophyll', [2, 0, 0, 32, 0, 32], ['Sludge Bomb', 'Protect', 'Sleep Powder', 'Earth Power'], '通常 / Venusaurite 16.9%（70%未満） / 非メガ道具39.0% / 性格79.0% / 配分38.6%'),
+    mcSet(42, 'Venusaur-Mega', 'Venusaurite', 'Modest', 'Thick Fat', [2, 0, 0, 32, 0, 32], ['Sludge Bomb', 'Protect', 'Sleep Powder', 'Earth Power'], 'メガ / Venusaurite 16.9%（70%未満） / 性格79.0% / 配分38.6%'),
+
+    mcSet(43, 'Pawmot', 'Focus Sash', 'Jolly', 'Iron Fist', [2, 32, 0, 0, 0, 32], ['Double Shock', 'Close Combat', 'Revival Blessing', 'Fake Out'], '道具79.9% / 性格66.5% / 配分71.5%'),
+    mcSet(44, 'Primarina', 'Life Orb', 'Modest', 'Liquid Voice', [32, 0, 2, 32, 0, 0], ['Hyper Voice', 'Protect', 'Moonblast', 'Calm Mind'], '道具29.5% / 性格66.0% / 配分16.8%'),
+
+    // Sablenite は持ち物上位5件外（5位3.8%以下）: 70%未満なので通常＋メガ。
+    mcSet(45, 'Sableye', 'Light Clay', 'Careful', 'Prankster', [32, 0, 9, 0, 25, 0], ['Light Screen', 'Rain Dance', 'Reflect', 'Encore'], '通常 / Sableniteは上位5件外（70%未満） / 非メガ道具41.2% / 性格33.5% / 配分21.6%'),
+    mcSet(45, 'Sableye-Mega', 'Sablenite', 'Careful', 'Magic Bounce', [32, 0, 9, 0, 25, 0], ['Light Screen', 'Rain Dance', 'Reflect', 'Encore'], 'メガ / Sableniteは上位5件外（70%未満） / 性格33.5% / 配分21.6%'),
+
+    mcSet(46, 'Blastoise-Mega', 'Blastoisinite', 'Modest', 'Mega Launcher', [32, 0, 2, 32, 0, 0], ['Water Spout', 'Dark Pulse', 'Protect', 'Shell Smash'], 'Blastoisinite 90.8%（70%以上・メガのみ） / 性格70.3% / 配分18.1%'),
+    mcSet(47, 'Hatterene', 'Life Orb', 'Quiet', 'Magic Bounce', [32, 0, 2, 32, 0, 0], ['Dazzling Gleam', 'Trick Room', 'Expanding Force', 'Protect'], '道具65.7% / 性格82.7% / 配分42.6%'),
+    mcSet(48, 'Delphox-Mega', 'Delphoxite', 'Timid', 'Blaze', [2, 0, 0, 32, 0, 32], ['Heat Wave', 'Protect', 'Psychic', 'Nasty Plot'], 'Delphoxite 84.4%（70%以上・メガのみ） / 性格77.0% / 配分32.1%'),
+    mcSet(49, 'Corviknight', 'Psychic Seed', 'Careful', 'Mirror Armor', [32, 0, 2, 0, 32, 0], ['Brave Bird', 'Roost', 'Bulk Up', 'Power Trip'], '道具46.6% / 性格52.5% / 配分12.9%'),
+    mcSet(50, 'Annihilape', 'Choice Scarf', 'Adamant', 'Defiant', [2, 32, 0, 0, 0, 32], ['Rage Fist', 'Protect', 'Drain Punch', 'Close Combat'], '道具34.3% / 性格56.8% / 配分30.5%'),
 ];
