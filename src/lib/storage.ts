@@ -1,10 +1,16 @@
-import { BoxesState, PokemonBox, MetaPokemonVariant, BattleRule } from '@/types';
+import { BoxesState, PokemonBox, MetaPokemonVariant, BattleRule, UserPokemonConfig } from '@/types';
 import { MetaTop50 } from '@/data/meta_top50';
+import { MegaBattle } from '@/data/mega_battle';
 import { expandAbilityVariants } from '@/lib/opponentVariants';
 
 const STORAGE_KEY = 'pokemon-damage-calc-boxes';
 const STORAGE_VERSION = 1;
 const USER_DEFAULT_PREFIX = 'pkd-';
+
+// Legacy/reference entries can omit the metadata assigned to saved opponents.
+type StoredOpponent = MetaPokemonVariant
+    & Pick<UserPokemonConfig, 'level' | 'ivs' | 'ranks'>
+    & { id?: string; groupId?: string };
 
 export interface UserDefaultEntry {
     species: string;
@@ -126,7 +132,7 @@ function createSystemBox(id: string, name: string, opponents: MetaPokemonVariant
  * Applies AbilityBranches so variant pokemon (Intimidate, weather setters etc.)
  * get proper (発動)/(未発動) entries with groupIds.
  */
-function createStarterOpponents(): MetaPokemonVariant[] {
+function createStarterOpponents(): StoredOpponent[] {
     const bases: MetaPokemonVariant[] = [
         {
             species: 'Garchomp',
@@ -162,14 +168,14 @@ function createStarterOpponents(): MetaPokemonVariant[] {
         },
     ];
 
-    const opponents: MetaPokemonVariant[] = [];
+    const opponents: StoredOpponent[] = [];
     let ts = Date.now();
     for (const base of bases) {
         const groupId = `group-starter-${ts}`;
         const branches = expandAbilityVariants(base);
         branches.forEach((branch, idx) => {
             const suffix = branches.length > 1 ? `-${idx}` : '';
-            opponents.push({ ...branch, id: `starter-${ts}${suffix}`, groupId } as any);
+            opponents.push({ ...branch, id: `starter-${ts}${suffix}`, groupId });
         });
         ts++;
     }
@@ -180,7 +186,7 @@ function createStarterOpponents(): MetaPokemonVariant[] {
  * Seed the MC仮想敵 team box from src/data/meta_top50.ts.
  * One icon is shown per set, while calculation variants share a groupId.
  */
-function createTop50Opponents(): MetaPokemonVariant[] {
+function createTop50Opponents(): StoredOpponent[] {
     return MetaTop50.flatMap((m, idx) => {
         const branches = expandAbilityVariants(m);
         const groupId = `top50-group-${idx}`;
@@ -191,7 +197,7 @@ function createTop50Opponents(): MetaPokemonVariant[] {
             level: 50,
             ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
             ranks: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
-        } as any));
+        }));
     });
 }
 
@@ -199,6 +205,28 @@ function createTop50Box(): PokemonBox {
     // isDefault:false so it shows in the box selector (the UI hides isDefault boxes
     // except 'default') and the user can freely edit/clone it. rule 'mega' = M-A.
     const box = createSystemBox('top50', 'MC仮想敵', createTop50Opponents(), 'mega');
+    box.isDefault = false;
+    return box;
+}
+
+function createMegaBattleOpponents(): MetaPokemonVariant[] {
+    return MegaBattle.flatMap(base => {
+        const key = base.species.toLowerCase().replace(/[^a-z0-9]/g, '');
+        return expandAbilityVariants(base).map((branch, index) => ({
+            ...branch,
+            evs: { ...branch.evs },
+            moves: [...branch.moves],
+            id: `mega-battle-meta-${key}-${index}`,
+            groupId: `mega-battle-group-${key}`,
+            level: 50,
+            ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+            ranks: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+        }));
+    });
+}
+
+function createMegaBattleBox(): PokemonBox {
+    const box = createSystemBox('mega-battle', 'メガシンカバトル', createMegaBattleOpponents(), 'mega');
     box.isDefault = false;
     return box;
 }
@@ -225,10 +253,10 @@ function syncSystemBox(
         // so always sync the display name and rule from SYSTEM_BOXES.
         box.name = name;
         box.rule = rule;
-        const customOpponents = box.opponents.filter(o => {
-            const oid = (o as any).id;
+        const customOpponents = (box.opponents as StoredOpponent[]).filter(o => {
+            const oid = o.id;
             return oid && !oid.startsWith(idPrefix);
-        }).map((o: any) => ({
+        }).map(o => ({
             ...o,
             level: o.level || 50,
             ivs: o.ivs || { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
@@ -237,7 +265,8 @@ function syncSystemBox(
         const oldSystemExclusions = box.excludedIds.filter(id => id.startsWith(idPrefix));
         const customExclusions = box.excludedIds.filter(id => !id.startsWith(idPrefix));
         const migratedSystemExclusions = freshOpponents
-            .map(o => (o as any).id as string)
+            .map(o => (o as StoredOpponent).id)
+            .filter((id): id is string => typeof id === 'string')
             .filter(newId => oldSystemExclusions.some(oldId =>
                 newId === oldId || newId.startsWith(`${oldId}-`) || oldId.startsWith(`${newId}-`)
             ));
@@ -269,6 +298,7 @@ export function initializeBoxes(
         boxes.push(starterBox);
         // Add the MC仮想敵 box as a ready-to-use ranked opponent list.
         boxes.push(createTop50Box());
+        boxes.push(createMegaBattleBox());
         return { boxes, activeBoxId: 'top50' };
     }
 
@@ -282,7 +312,7 @@ export function initializeBoxes(
     // Normalize all opponents
     saved.boxes = saved.boxes.map(box => ({
         ...box,
-        opponents: box.opponents.map((o: any) => {
+        opponents: (box.opponents as StoredOpponent[]).map(o => {
             const fix = ABILITY_MIGRATIONS[o.species];
             const ability = (fix && fix[o.ability]) ? fix[o.ability] : o.ability;
             return {
@@ -317,7 +347,7 @@ export function initializeBoxes(
         // This seeded box is authoritative; keep its display name/rule in sync too.
         top50Box.name = 'MC仮想敵';
         top50Box.rule = 'mega';
-        const customOpponents = top50Box.opponents.filter((o: any) => {
+        const customOpponents = (top50Box.opponents as StoredOpponent[]).filter(o => {
             const oid = o.id;
             return oid && !oid.startsWith('top50-meta-');
         });
@@ -325,12 +355,21 @@ export function initializeBoxes(
         const oldTop50Exclusions = top50Box.excludedIds.filter(id => id.startsWith('top50-meta-'));
         const customExclusions = top50Box.excludedIds.filter(id => !id.startsWith('top50-meta-'));
         const migratedTop50Exclusions = freshTop50
-            .map(o => (o as any).id as string)
+            .map(o => o.id)
+            .filter((id): id is string => typeof id === 'string')
             .filter(newId => oldTop50Exclusions.some(oldId =>
                 newId === oldId || newId.startsWith(`${oldId}-`) || oldId.startsWith(`${newId}-`)
             ));
         top50Box.opponents = [...freshTop50, ...customOpponents];
         top50Box.excludedIds = [...customExclusions, ...migratedTop50Exclusions];
+    }
+
+    // Seed the new ranked mega roster for returning users. Stable species IDs
+    // preserve exclusions across data updates; keep manually added opponents.
+    if (!saved.boxes.some(box => box.id === 'mega-battle')) {
+        saved.boxes.push(createMegaBattleBox());
+    } else {
+        syncSystemBox(saved, 'mega-battle', 'メガシンカバトル', 'mega-battle-meta-', 'mega', createMegaBattleOpponents());
     }
 
     // Migrate: if activeBoxId points to a non-calc box, switch to a user box

@@ -1,0 +1,2409 @@
+{
+  "source": "https://www.pokemon-zone.com/champions/ranked-seasons/doubles/",
+  "season": 7,
+  "rule": "M-C doubles",
+  "updatedAt": "2026-11-01",
+  "fetchedAt": "2026-11-04",
+  "pokemon": {
+    "Venusaur": {
+      "rank": 21,
+      "nature": "Modest",
+      "ability": "Chlorophyll",
+      "moves": [
+        {
+          "name": "Sludge Bomb",
+          "rate": 93.4
+        },
+        {
+          "name": "Leaf Storm",
+          "rate": 49.9
+        },
+        {
+          "name": "Earth Power",
+          "rate": 43.5
+        },
+        {
+          "name": "Giga Drain",
+          "rate": 22.7
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 0,
+        "def": 0,
+        "spa": 32,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 42.9
+    },
+    "Charizard": {
+      "rank": 6,
+      "nature": "Modest",
+      "ability": "Blaze",
+      "moves": [
+        {
+          "name": "Heat Wave",
+          "rate": 93.1
+        },
+        {
+          "name": "Weather Ball",
+          "rate": 76.4
+        },
+        {
+          "name": "Solar Beam",
+          "rate": 50.2
+        },
+        {
+          "name": "Ancient Power",
+          "rate": 26.4
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 0,
+        "def": 0,
+        "spa": 32,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 21.5
+    },
+    "Blastoise": {
+      "rank": 47,
+      "nature": "Modest",
+      "ability": "Rain Dish",
+      "moves": [
+        {
+          "name": "Water Spout",
+          "rate": 84.5
+        },
+        {
+          "name": "Dark Pulse",
+          "rate": 55.1
+        },
+        {
+          "name": "Aura Sphere",
+          "rate": 41.5
+        },
+        {
+          "name": "Fake Out",
+          "rate": 18.9
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 0,
+        "def": 0,
+        "spa": 32,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 21.2
+    },
+    "Beedrill": {
+      "rank": 168,
+      "nature": "Jolly",
+      "ability": "Sniper",
+      "moves": [
+        {
+          "name": "Poison Jab",
+          "rate": 90.7
+        },
+        {
+          "name": "U-turn",
+          "rate": 77.8
+        },
+        {
+          "name": "Drill Run",
+          "rate": 56.2
+        },
+        {
+          "name": "Fell Stinger",
+          "rate": 22.5
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 46
+    },
+    "Pidgeot": {
+      "rank": 193,
+      "nature": "Timid",
+      "ability": "Big Pecks",
+      "moves": [
+        {
+          "name": "Hurricane",
+          "rate": 93.2
+        },
+        {
+          "name": "Heat Wave",
+          "rate": 87.8
+        },
+        {
+          "name": "Hyper Beam",
+          "rate": 20.1
+        },
+        {
+          "name": "U-turn",
+          "rate": 8.4
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 0,
+        "def": 0,
+        "spa": 32,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 43.8
+    },
+    "Clefable": {
+      "rank": 91,
+      "nature": "Bold",
+      "ability": "Unaware",
+      "moves": [
+        {
+          "name": "Moonblast",
+          "rate": 64
+        },
+        {
+          "name": "Dazzling Gleam",
+          "rate": 14.4
+        },
+        {
+          "name": "Stored Power",
+          "rate": 10.8
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 0,
+        "def": 32,
+        "spa": 0,
+        "spd": 2,
+        "spe": 0
+      },
+      "spreadUsage": 18.2
+    },
+    "Alakazam": {
+      "rank": 78,
+      "nature": "Timid",
+      "ability": "Inner Focus",
+      "moves": [
+        {
+          "name": "Expanding Force",
+          "rate": 88.1
+        },
+        {
+          "name": "Focus Blast",
+          "rate": 43.8
+        },
+        {
+          "name": "Shadow Ball",
+          "rate": 39.9
+        },
+        {
+          "name": "Dazzling Gleam",
+          "rate": 34.8
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 0,
+        "def": 0,
+        "spa": 32,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 44.1
+    },
+    "Victreebel": {
+      "rank": 197,
+      "nature": "Modest",
+      "ability": "Chlorophyll",
+      "moves": [
+        {
+          "name": "Sludge Bomb",
+          "rate": 46.9
+        },
+        {
+          "name": "Giga Drain",
+          "rate": 34.5
+        },
+        {
+          "name": "Poison Jab",
+          "rate": 27.6
+        },
+        {
+          "name": "Sucker Punch",
+          "rate": 22.8
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 9.8
+    },
+    "Slowbro": {
+      "rank": 140,
+      "nature": "Quiet",
+      "ability": "Regenerator",
+      "moves": [
+        {
+          "name": "Scald",
+          "rate": 46
+        },
+        {
+          "name": "Expanding Force",
+          "rate": 39
+        },
+        {
+          "name": "Body Press",
+          "rate": 28.1
+        },
+        {
+          "name": "Stored Power",
+          "rate": 26.5
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 0,
+        "def": 2,
+        "spa": 0,
+        "spd": 32,
+        "spe": 0
+      },
+      "spreadUsage": 15.5
+    },
+    "Gengar": {
+      "rank": 38,
+      "nature": "Timid",
+      "ability": "Cursed Body",
+      "moves": [
+        {
+          "name": "Shadow Ball",
+          "rate": 94.6
+        },
+        {
+          "name": "Sludge Bomb",
+          "rate": 75.3
+        },
+        {
+          "name": "Icy Wind",
+          "rate": 14.1
+        },
+        {
+          "name": "Sludge Wave",
+          "rate": 8.4
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 0,
+        "def": 0,
+        "spa": 32,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 22.8
+    },
+    "Kangaskhan": {
+      "rank": 79,
+      "nature": "Adamant",
+      "ability": "Scrappy",
+      "moves": [
+        {
+          "name": "Fake Out",
+          "rate": 94.4
+        },
+        {
+          "name": "Double-Edge",
+          "rate": 48.8
+        },
+        {
+          "name": "Last Resort",
+          "rate": 36.8
+        },
+        {
+          "name": "Hammer Arm",
+          "rate": 24.5
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 32,
+        "def": 2,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "spreadUsage": 23.4
+    },
+    "Starmie": {
+      "rank": 105,
+      "nature": "Adamant",
+      "ability": "Natural Cure",
+      "moves": [
+        {
+          "name": "Liquidation",
+          "rate": 65.5
+        },
+        {
+          "name": "Ice Spinner",
+          "rate": 43.7
+        },
+        {
+          "name": "Expanding Force",
+          "rate": 39.2
+        },
+        {
+          "name": "Aqua Jet",
+          "rate": 26.6
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 34.7
+    },
+    "Pinsir": {
+      "rank": 215,
+      "nature": "Jolly",
+      "ability": "Hyper Cutter",
+      "moves": [
+        {
+          "name": "Body Slam",
+          "rate": 52.3
+        },
+        {
+          "name": "Feint",
+          "rate": 51.4
+        },
+        {
+          "name": "Storm Throw",
+          "rate": 48.4
+        },
+        {
+          "name": "Lunge",
+          "rate": 34.3
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 34.1
+    },
+    "Gyarados": {
+      "rank": 93,
+      "nature": "Adamant",
+      "ability": "Intimidate",
+      "moves": [
+        {
+          "name": "Waterfall",
+          "rate": 90.6
+        },
+        {
+          "name": "Crunch",
+          "rate": 48.3
+        },
+        {
+          "name": "Ice Fang",
+          "rate": 31.7
+        },
+        {
+          "name": "Earthquake",
+          "rate": 22.6
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 20.4
+    },
+    "Aerodactyl": {
+      "rank": 46,
+      "nature": "Jolly",
+      "ability": "Unnerve",
+      "moves": [
+        {
+          "name": "Rock Slide",
+          "rate": 97.2
+        },
+        {
+          "name": "Dual Wingbeat",
+          "rate": 73
+        },
+        {
+          "name": "Ice Fang",
+          "rate": 13.5
+        },
+        {
+          "name": "Earthquake",
+          "rate": 6
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 50.4
+    },
+    "Dragonite": {
+      "rank": 32,
+      "nature": "Modest",
+      "ability": "Multiscale",
+      "moves": [
+        {
+          "name": "Dragon Pulse",
+          "rate": 65.1
+        },
+        {
+          "name": "Heat Wave",
+          "rate": 53.4
+        },
+        {
+          "name": "Extreme Speed",
+          "rate": 20.9
+        },
+        {
+          "name": "Hurricane",
+          "rate": 16
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 0,
+        "def": 0,
+        "spa": 32,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 33.3
+    },
+    "Meganium": {
+      "rank": 83,
+      "nature": "Modest",
+      "ability": "Overgrow",
+      "moves": [
+        {
+          "name": "Solar Beam",
+          "rate": 95
+        },
+        {
+          "name": "Weather Ball",
+          "rate": 94.3
+        },
+        {
+          "name": "Dazzling Gleam",
+          "rate": 88.8
+        },
+        {
+          "name": "Earth Power",
+          "rate": 14
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 0,
+        "def": 0,
+        "spa": 32,
+        "spd": 0,
+        "spe": 2
+      },
+      "spreadUsage": 16.5
+    },
+    "Feraligatr": {
+      "rank": 146,
+      "nature": "Adamant",
+      "ability": "Sheer Force",
+      "moves": [
+        {
+          "name": "Liquidation",
+          "rate": 79
+        },
+        {
+          "name": "Ice Punch",
+          "rate": 39.7
+        },
+        {
+          "name": "Double-Edge",
+          "rate": 28.4
+        },
+        {
+          "name": "Aqua Jet",
+          "rate": 28.3
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 18.2
+    },
+    "Ampharos": {
+      "rank": 135,
+      "nature": "Quiet",
+      "ability": "Static",
+      "moves": [
+        {
+          "name": "Dragon Pulse",
+          "rate": 81.8
+        },
+        {
+          "name": "Thunderbolt",
+          "rate": 57.3
+        },
+        {
+          "name": "Parabolic Charge",
+          "rate": 44.2
+        },
+        {
+          "name": "Power Gem",
+          "rate": 20.2
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 0,
+        "def": 2,
+        "spa": 32,
+        "spd": 0,
+        "spe": 0
+      },
+      "spreadUsage": 32.8
+    },
+    "Steelix": {
+      "rank": 138,
+      "nature": "Brave",
+      "ability": "Sturdy",
+      "moves": [
+        {
+          "name": "Heavy Slam",
+          "rate": 66.7
+        },
+        {
+          "name": "High Horsepower",
+          "rate": 51.9
+        },
+        {
+          "name": "Body Press",
+          "rate": 35.4
+        },
+        {
+          "name": "Earthquake",
+          "rate": 26.1
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 2,
+        "spe": 0
+      },
+      "spreadUsage": 19.7
+    },
+    "Scizor": {
+      "rank": 85,
+      "nature": "Adamant",
+      "ability": "Technician",
+      "moves": [
+        {
+          "name": "Bullet Punch",
+          "rate": 96.9
+        },
+        {
+          "name": "Bug Bite",
+          "rate": 71.4
+        },
+        {
+          "name": "Close Combat",
+          "rate": 28.3
+        },
+        {
+          "name": "Dual Wingbeat",
+          "rate": 25.5
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 2,
+        "spe": 0
+      },
+      "spreadUsage": 20.9
+    },
+    "Heracross": {
+      "rank": 154,
+      "nature": "Adamant",
+      "ability": "Moxie",
+      "moves": [
+        {
+          "name": "Close Combat",
+          "rate": 83.4
+        },
+        {
+          "name": "Rock Blast",
+          "rate": 76.1
+        },
+        {
+          "name": "Pin Missile",
+          "rate": 69.1
+        },
+        {
+          "name": "Bullet Seed",
+          "rate": 39.9
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 22
+    },
+    "Skarmory": {
+      "rank": 130,
+      "nature": "Adamant",
+      "ability": "Sturdy",
+      "moves": [
+        {
+          "name": "Iron Head",
+          "rate": 89.2
+        },
+        {
+          "name": "Brave Bird",
+          "rate": 74.6
+        },
+        {
+          "name": "Rock Slide",
+          "rate": 23.5
+        },
+        {
+          "name": "Drill Run",
+          "rate": 16.2
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 24.3
+    },
+    "Houndoom": {
+      "rank": 129,
+      "nature": "Timid",
+      "ability": "Flash Fire",
+      "moves": [
+        {
+          "name": "Heat Wave",
+          "rate": 86
+        },
+        {
+          "name": "Dark Pulse",
+          "rate": 84.7
+        },
+        {
+          "name": "Scorching Sands",
+          "rate": 23.3
+        },
+        {
+          "name": "Solar Beam",
+          "rate": 20.1
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 0,
+        "def": 0,
+        "spa": 32,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 40.2
+    },
+    "Tyranitar": {
+      "rank": 18,
+      "nature": "Adamant",
+      "ability": "Sand Stream",
+      "moves": [
+        {
+          "name": "Rock Slide",
+          "rate": 95.8
+        },
+        {
+          "name": "Knock Off",
+          "rate": 93.7
+        },
+        {
+          "name": "Low Kick",
+          "rate": 41.6
+        },
+        {
+          "name": "Ice Punch",
+          "rate": 16.3
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 22.1
+    },
+    "Gardevoir": {
+      "rank": 26,
+      "nature": "Modest",
+      "ability": "Trace",
+      "moves": [
+        {
+          "name": "Hyper Voice",
+          "rate": 92.5
+        },
+        {
+          "name": "Expanding Force",
+          "rate": 88.6
+        },
+        {
+          "name": "Mystical Fire",
+          "rate": 24
+        },
+        {
+          "name": "Thunderbolt",
+          "rate": 16.1
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 0,
+        "def": 0,
+        "spa": 32,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 29.8
+    },
+    "Sableye": {
+      "rank": 43,
+      "nature": "Careful",
+      "ability": "Prankster",
+      "moves": [
+        {
+          "name": "Foul Play",
+          "rate": 27.7
+        },
+        {
+          "name": "Fake Out",
+          "rate": 23.6
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 0,
+        "def": 9,
+        "spa": 0,
+        "spd": 25,
+        "spe": 0
+      },
+      "spreadUsage": 18.4
+    },
+    "Aggron": {
+      "rank": 125,
+      "nature": "Careful",
+      "ability": "Sturdy",
+      "moves": [
+        {
+          "name": "Body Press",
+          "rate": 88.2
+        },
+        {
+          "name": "Heavy Slam",
+          "rate": 73.7
+        },
+        {
+          "name": "Rock Slide",
+          "rate": 15.4
+        },
+        {
+          "name": "Iron Head",
+          "rate": 12.6
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 0,
+        "def": 2,
+        "spa": 0,
+        "spd": 32,
+        "spe": 0
+      },
+      "spreadUsage": 24.2
+    },
+    "Medicham": {
+      "rank": 160,
+      "nature": "Adamant",
+      "ability": "Pure Power",
+      "moves": [
+        {
+          "name": "Close Combat",
+          "rate": 61.8
+        },
+        {
+          "name": "Fake Out",
+          "rate": 51.4
+        },
+        {
+          "name": "Psycho Cut",
+          "rate": 28.6
+        },
+        {
+          "name": "Rock Slide",
+          "rate": 21.3
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 35.4
+    },
+    "Manectric": {
+      "rank": 142,
+      "nature": "Timid",
+      "ability": "Lightning Rod",
+      "moves": [
+        {
+          "name": "Snarl",
+          "rate": 68.3
+        },
+        {
+          "name": "Volt Switch",
+          "rate": 55.2
+        },
+        {
+          "name": "Thunderbolt",
+          "rate": 54.5
+        },
+        {
+          "name": "Overheat",
+          "rate": 41.1
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 0,
+        "def": 0,
+        "spa": 32,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 48.8
+    },
+    "Sharpedo": {
+      "rank": 189,
+      "nature": "Adamant",
+      "ability": "Speed Boost",
+      "moves": [
+        {
+          "name": "Crunch",
+          "rate": 85.3
+        },
+        {
+          "name": "Liquidation",
+          "rate": 48
+        },
+        {
+          "name": "Psychic Fangs",
+          "rate": 43.8
+        },
+        {
+          "name": "Ice Fang",
+          "rate": 32.5
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 46
+    },
+    "Camerupt": {
+      "rank": 49,
+      "nature": "Quiet",
+      "ability": "Solid Rock",
+      "moves": [
+        {
+          "name": "Earth Power",
+          "rate": 97.6
+        },
+        {
+          "name": "Heat Wave",
+          "rate": 78.8
+        },
+        {
+          "name": "Ancient Power",
+          "rate": 76.6
+        },
+        {
+          "name": "Eruption",
+          "rate": 33.4
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 0,
+        "def": 2,
+        "spa": 32,
+        "spd": 0,
+        "spe": 0
+      },
+      "spreadUsage": 51.7
+    },
+    "Altaria": {
+      "rank": 100,
+      "nature": "Modest",
+      "ability": "Cloud Nine",
+      "moves": [
+        {
+          "name": "Hyper Voice",
+          "rate": 46.6
+        },
+        {
+          "name": "Ice Beam",
+          "rate": 21.3
+        },
+        {
+          "name": "Draco Meteor",
+          "rate": 16.8
+        },
+        {
+          "name": "Flamethrower",
+          "rate": 15.8
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 0,
+        "def": 5,
+        "spa": 0,
+        "spd": 0,
+        "spe": 29
+      },
+      "spreadUsage": 12.8
+    },
+    "Banette": {
+      "rank": 175,
+      "nature": "Adamant",
+      "ability": "Frisk",
+      "moves": [
+        {
+          "name": "Poltergeist",
+          "rate": 66.8
+        },
+        {
+          "name": "Shadow Sneak",
+          "rate": 18.6
+        },
+        {
+          "name": "Phantom Force",
+          "rate": 10.7
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 2,
+        "spe": 0
+      },
+      "spreadUsage": 14.8
+    },
+    "Chimecho": {
+      "rank": 196,
+      "nature": "Quiet",
+      "ability": "Levitate",
+      "moves": [
+        {
+          "name": "Flash Cannon",
+          "rate": 57.8
+        },
+        {
+          "name": "Psychic",
+          "rate": 47.2
+        },
+        {
+          "name": "Stored Power",
+          "rate": 22.1
+        },
+        {
+          "name": "Boomburst",
+          "rate": 14.3
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 0,
+        "def": 2,
+        "spa": 32,
+        "spd": 0,
+        "spe": 0
+      },
+      "spreadUsage": 24.1
+    },
+    "Absol": {
+      "rank": 58,
+      "nature": "Jolly",
+      "ability": "Justified",
+      "moves": [
+        {
+          "name": "Night Slash",
+          "rate": 89.9
+        },
+        {
+          "name": "Shadow Claw",
+          "rate": 72
+        },
+        {
+          "name": "Close Combat",
+          "rate": 39.4
+        },
+        {
+          "name": "Psycho Cut",
+          "rate": 23
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 43.3
+    },
+    "Glalie": {
+      "rank": 182,
+      "nature": "Adamant",
+      "ability": "Inner Focus",
+      "moves": [
+        {
+          "name": "Explosion",
+          "rate": 75.1
+        },
+        {
+          "name": "Ice Shard",
+          "rate": 31
+        },
+        {
+          "name": "Freeze-Dry",
+          "rate": 29.4
+        },
+        {
+          "name": "Body Slam",
+          "rate": 28.6
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 36.3
+    },
+    "Lopunny": {
+      "rank": 112,
+      "nature": "Jolly",
+      "ability": "Limber",
+      "moves": [
+        {
+          "name": "Fake Out",
+          "rate": 86
+        },
+        {
+          "name": "Close Combat",
+          "rate": 81.3
+        },
+        {
+          "name": "Triple Axel",
+          "rate": 54.8
+        },
+        {
+          "name": "Thunder Punch",
+          "rate": 25.2
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 55.1
+    },
+    "Garchomp": {
+      "rank": 3,
+      "nature": "Adamant",
+      "ability": "Rough Skin",
+      "moves": [
+        {
+          "name": "Rock Slide",
+          "rate": 57.7
+        },
+        {
+          "name": "Dragon Claw",
+          "rate": 52.8
+        },
+        {
+          "name": "Earthquake",
+          "rate": 52.1
+        },
+        {
+          "name": "Stomping Tantrum",
+          "rate": 39.8
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 31.3
+    },
+    "Lucario": {
+      "rank": 48,
+      "nature": "Modest",
+      "ability": "Inner Focus",
+      "moves": [
+        {
+          "name": "Aura Sphere",
+          "rate": 85.1
+        },
+        {
+          "name": "Flash Cannon",
+          "rate": 73.6
+        },
+        {
+          "name": "Dark Pulse",
+          "rate": 29.4
+        },
+        {
+          "name": "Steel Beam",
+          "rate": 10.5
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 0,
+        "def": 0,
+        "spa": 32,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 35.4
+    },
+    "Abomasnow": {
+      "rank": 131,
+      "nature": "Quiet",
+      "ability": "Snow Warning",
+      "moves": [
+        {
+          "name": "Blizzard",
+          "rate": 96.7
+        },
+        {
+          "name": "Earth Power",
+          "rate": 58.4
+        },
+        {
+          "name": "Giga Drain",
+          "rate": 47.5
+        },
+        {
+          "name": "Energy Ball",
+          "rate": 29.7
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 0,
+        "def": 2,
+        "spa": 32,
+        "spd": 0,
+        "spe": 0
+      },
+      "spreadUsage": 30.9
+    },
+    "Gallade": {
+      "rank": 62,
+      "nature": "Adamant",
+      "ability": "Sharpness",
+      "moves": [
+        {
+          "name": "Sacred Sword",
+          "rate": 90.6
+        },
+        {
+          "name": "Psycho Cut",
+          "rate": 80.9
+        },
+        {
+          "name": "Leaf Blade",
+          "rate": 39.7
+        },
+        {
+          "name": "Night Slash",
+          "rate": 20.6
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 29
+    },
+    "Froslass": {
+      "rank": 37,
+      "nature": "Timid",
+      "ability": "Cursed Body",
+      "moves": [
+        {
+          "name": "Blizzard",
+          "rate": 98.7
+        },
+        {
+          "name": "Shadow Ball",
+          "rate": 90.5
+        },
+        {
+          "name": "Thunderbolt",
+          "rate": 9.3
+        },
+        {
+          "name": "Psychic",
+          "rate": 2
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 0,
+        "def": 0,
+        "spa": 32,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 30.9
+    },
+    "Emboar": {
+      "rank": 201,
+      "nature": "Adamant",
+      "ability": "Reckless",
+      "moves": [
+        {
+          "name": "Flare Blitz",
+          "rate": 80.9
+        },
+        {
+          "name": "Close Combat",
+          "rate": 42.9
+        },
+        {
+          "name": "Sucker Punch",
+          "rate": 35
+        },
+        {
+          "name": "Drain Punch",
+          "rate": 26.4
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 32,
+        "def": 2,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "spreadUsage": 18.6
+    },
+    "Excadrill": {
+      "rank": 27,
+      "nature": "Adamant",
+      "ability": "Sand Rush",
+      "moves": [
+        {
+          "name": "Iron Head",
+          "rate": 97.7
+        },
+        {
+          "name": "High Horsepower",
+          "rate": 86.1
+        },
+        {
+          "name": "Rock Slide",
+          "rate": 75.6
+        },
+        {
+          "name": "Earthquake",
+          "rate": 29.4
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 62.3
+    },
+    "Audino": {
+      "rank": 127,
+      "nature": "Relaxed",
+      "ability": "Healer",
+      "moves": [
+        {
+          "name": "Dazzling Gleam",
+          "rate": 13
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 0,
+        "def": 32,
+        "spa": 0,
+        "spd": 2,
+        "spe": 0
+      },
+      "spreadUsage": 22.7
+    },
+    "Chandelure": {
+      "rank": 84,
+      "nature": "Modest",
+      "ability": "Flash Fire",
+      "moves": [
+        {
+          "name": "Shadow Ball",
+          "rate": 91
+        },
+        {
+          "name": "Heat Wave",
+          "rate": 82.8
+        },
+        {
+          "name": "Energy Ball",
+          "rate": 32
+        },
+        {
+          "name": "Flamethrower",
+          "rate": 14.8
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 0,
+        "def": 0,
+        "spa": 32,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 25.1
+    },
+    "Golurk": {
+      "rank": 123,
+      "nature": "Brave",
+      "ability": "Iron Fist",
+      "moves": [
+        {
+          "name": "Headlong Rush",
+          "rate": 78.2
+        },
+        {
+          "name": "Poltergeist",
+          "rate": 69.8
+        },
+        {
+          "name": "Ice Punch",
+          "rate": 46.3
+        },
+        {
+          "name": "Rock Slide",
+          "rate": 17.6
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 32,
+        "def": 2,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "spreadUsage": 20.3
+    },
+    "Chesnaught": {
+      "rank": 134,
+      "nature": "Adamant",
+      "ability": "Bulletproof",
+      "moves": [
+        {
+          "name": "Drain Punch",
+          "rate": 58.8
+        },
+        {
+          "name": "Grassy Glide",
+          "rate": 44.4
+        },
+        {
+          "name": "Body Press",
+          "rate": 34
+        },
+        {
+          "name": "Wood Hammer",
+          "rate": 32.1
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 0,
+        "def": 8,
+        "spa": 0,
+        "spd": 26,
+        "spe": 0
+      },
+      "spreadUsage": 10
+    },
+    "Delphox": {
+      "rank": 42,
+      "nature": "Timid",
+      "ability": "Blaze",
+      "moves": [
+        {
+          "name": "Heat Wave",
+          "rate": 92.4
+        },
+        {
+          "name": "Psychic",
+          "rate": 62.5
+        },
+        {
+          "name": "Expanding Force",
+          "rate": 22.6
+        },
+        {
+          "name": "Psyshock",
+          "rate": 11.4
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 0,
+        "def": 0,
+        "spa": 32,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 26
+    },
+    "Greninja": {
+      "rank": 80,
+      "nature": "Timid",
+      "ability": "Protean",
+      "moves": [
+        {
+          "name": "Dark Pulse",
+          "rate": 76.2
+        },
+        {
+          "name": "Ice Beam",
+          "rate": 66.9
+        },
+        {
+          "name": "Water Shuriken",
+          "rate": 26.4
+        },
+        {
+          "name": "Hydro Pump",
+          "rate": 22.4
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 0,
+        "def": 0,
+        "spa": 32,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 42.1
+    },
+    "Floette-Eternal": {
+      "rank": 30,
+      "nature": "Modest",
+      "ability": "Flower Veil",
+      "moves": [
+        {
+          "name": "Dazzling Gleam",
+          "rate": 93.9
+        },
+        {
+          "name": "Moonblast",
+          "rate": 69.7
+        },
+        {
+          "name": "Draining Kiss",
+          "rate": 30
+        },
+        {
+          "name": "Light of Ruin",
+          "rate": 26.2
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 0,
+        "def": 0,
+        "spa": 32,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 19.2
+    },
+    "Meowstic": {
+      "rank": 116,
+      "nature": "Bold",
+      "ability": "Prankster",
+      "moves": [
+        {
+          "name": "Fake Out",
+          "rate": 41.9
+        },
+        {
+          "name": "Expanding Force",
+          "rate": 33.5
+        },
+        {
+          "name": "Psychic",
+          "rate": 16
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 0,
+        "def": 24,
+        "spa": 0,
+        "spd": 10,
+        "spe": 0
+      },
+      "spreadUsage": 10.8
+    },
+    "Hawlucha": {
+      "rank": 107,
+      "nature": "Jolly",
+      "ability": "Unburden",
+      "moves": [
+        {
+          "name": "Close Combat",
+          "rate": 44.2
+        },
+        {
+          "name": "Acrobatics",
+          "rate": 30.6
+        },
+        {
+          "name": "Brave Bird",
+          "rate": 30.3
+        },
+        {
+          "name": "Stone Edge",
+          "rate": 24.1
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 32
+    },
+    "Crabominable": {
+      "rank": 156,
+      "nature": "Brave",
+      "ability": "Hyper Cutter",
+      "moves": [
+        {
+          "name": "Ice Hammer",
+          "rate": 81.3
+        },
+        {
+          "name": "Drain Punch",
+          "rate": 70.8
+        },
+        {
+          "name": "Mach Punch",
+          "rate": 42.6
+        },
+        {
+          "name": "Thunder Punch",
+          "rate": 31.4
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 2,
+        "spe": 0
+      },
+      "spreadUsage": 32.4
+    },
+    "Drampa": {
+      "rank": 74,
+      "nature": "Quiet",
+      "ability": "Cloud Nine",
+      "moves": [
+        {
+          "name": "Earth Power",
+          "rate": 53.7
+        },
+        {
+          "name": "Dragon Pulse",
+          "rate": 45.7
+        },
+        {
+          "name": "Hyper Voice",
+          "rate": 43.7
+        },
+        {
+          "name": "Flamethrower",
+          "rate": 37
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 0,
+        "def": 2,
+        "spa": 32,
+        "spd": 0,
+        "spe": 0
+      },
+      "spreadUsage": 41.5
+    },
+    "Scovillain": {
+      "rank": 90,
+      "nature": "Bold",
+      "ability": "Moody",
+      "moves": [
+        {
+          "name": "Giga Drain",
+          "rate": 62.5
+        },
+        {
+          "name": "Overheat",
+          "rate": 45.6
+        },
+        {
+          "name": "Flamethrower",
+          "rate": 38.4
+        },
+        {
+          "name": "Burning Jealousy",
+          "rate": 5.6
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 0,
+        "def": 19,
+        "spa": 0,
+        "spd": 15,
+        "spe": 0
+      },
+      "spreadUsage": 16.7
+    },
+    "Glimmora": {
+      "rank": 39,
+      "nature": "Modest",
+      "ability": "Toxic Debris",
+      "moves": [
+        {
+          "name": "Power Gem",
+          "rate": 97.1
+        },
+        {
+          "name": "Earth Power",
+          "rate": 92.7
+        },
+        {
+          "name": "Sludge Bomb",
+          "rate": 86.4
+        },
+        {
+          "name": "Sludge Wave",
+          "rate": 7.7
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 0,
+        "def": 0,
+        "spa": 32,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 32.4
+    },
+    "Sceptile": {
+      "rank": 55,
+      "nature": "Timid",
+      "ability": "Overgrow",
+      "moves": [
+        {
+          "name": "Dragon Pulse",
+          "rate": 94.7
+        },
+        {
+          "name": "Earth Power",
+          "rate": 92.2
+        },
+        {
+          "name": "Energy Ball",
+          "rate": 63.1
+        },
+        {
+          "name": "Leaf Storm",
+          "rate": 24.3
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 0,
+        "def": 0,
+        "spa": 32,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 52
+    },
+    "Blaziken": {
+      "rank": 50,
+      "nature": "Adamant",
+      "ability": "Speed Boost",
+      "moves": [
+        {
+          "name": "Close Combat",
+          "rate": 55.2
+        },
+        {
+          "name": "Flare Blitz",
+          "rate": 52.2
+        },
+        {
+          "name": "Rock Slide",
+          "rate": 40.5
+        },
+        {
+          "name": "Aura Sphere",
+          "rate": 33.7
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 29.3
+    },
+    "Swampert": {
+      "rank": 33,
+      "nature": "Adamant",
+      "ability": "Torrent",
+      "moves": [
+        {
+          "name": "Wave Crash",
+          "rate": 79.6
+        },
+        {
+          "name": "Ice Punch",
+          "rate": 76
+        },
+        {
+          "name": "Earthquake",
+          "rate": 63.2
+        },
+        {
+          "name": "High Horsepower",
+          "rate": 30.4
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 33.6
+    },
+    "Mawile": {
+      "rank": 63,
+      "nature": "Brave",
+      "ability": "Intimidate",
+      "moves": [
+        {
+          "name": "Play Rough",
+          "rate": 97.5
+        },
+        {
+          "name": "Sucker Punch",
+          "rate": 83
+        },
+        {
+          "name": "Iron Head",
+          "rate": 64.3
+        },
+        {
+          "name": "Rock Slide",
+          "rate": 40.4
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 2,
+        "spe": 0
+      },
+      "spreadUsage": 47.5
+    },
+    "Metagross": {
+      "rank": 28,
+      "nature": "Adamant",
+      "ability": "Clear Body",
+      "moves": [
+        {
+          "name": "Psychic Fangs",
+          "rate": 92.5
+        },
+        {
+          "name": "Steel Roller",
+          "rate": 48.3
+        },
+        {
+          "name": "Stomping Tantrum",
+          "rate": 35.2
+        },
+        {
+          "name": "Iron Head",
+          "rate": 34.8
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 25.6
+    },
+    "Raichu": {
+      "rank": 7,
+      "nature": "Timid",
+      "ability": "Lightning Rod",
+      "moves": [
+        {
+          "name": "Fake Out",
+          "rate": 84.5
+        },
+        {
+          "name": "Zap Cannon",
+          "rate": 61.3
+        },
+        {
+          "name": "Focus Blast",
+          "rate": 60.8
+        },
+        {
+          "name": "Volt Switch",
+          "rate": 29
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 0,
+        "def": 0,
+        "spa": 32,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 16.1
+    },
+    "Staraptor": {
+      "rank": 17,
+      "nature": "Jolly",
+      "ability": "Intimidate",
+      "moves": [
+        {
+          "name": "Close Combat",
+          "rate": 98.4
+        },
+        {
+          "name": "Brave Bird",
+          "rate": 86.7
+        },
+        {
+          "name": "Dual Wingbeat",
+          "rate": 11.4
+        },
+        {
+          "name": "Final Gambit",
+          "rate": 8.1
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 15.8
+    },
+    "Scolipede": {
+      "rank": 178,
+      "nature": "Adamant",
+      "ability": "Speed Boost",
+      "moves": [
+        {
+          "name": "Leech Life",
+          "rate": 62.9
+        },
+        {
+          "name": "Poison Jab",
+          "rate": 47.5
+        },
+        {
+          "name": "Rock Slide",
+          "rate": 23.3
+        },
+        {
+          "name": "Megahorn",
+          "rate": 22.5
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 14.9
+    },
+    "Scrafty": {
+      "rank": 110,
+      "nature": "Adamant",
+      "ability": "Intimidate",
+      "moves": [
+        {
+          "name": "Knock Off",
+          "rate": 80.5
+        },
+        {
+          "name": "Fake Out",
+          "rate": 70.4
+        },
+        {
+          "name": "Drain Punch",
+          "rate": 62.9
+        },
+        {
+          "name": "Close Combat",
+          "rate": 33.3
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 2,
+        "spe": 0
+      },
+      "spreadUsage": 19.8
+    },
+    "Eelektross": {
+      "rank": 126,
+      "nature": "Modest",
+      "ability": "Levitate",
+      "moves": [
+        {
+          "name": "Flamethrower",
+          "rate": 51.8
+        },
+        {
+          "name": "Thunderbolt",
+          "rate": 44.9
+        },
+        {
+          "name": "Giga Drain",
+          "rate": 44.5
+        },
+        {
+          "name": "Discharge",
+          "rate": 22.9
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 0,
+        "def": 2,
+        "spa": 32,
+        "spd": 0,
+        "spe": 0
+      },
+      "spreadUsage": 9.7
+    },
+    "Pyroar": {
+      "rank": 97,
+      "nature": "Timid",
+      "ability": "Unnerve",
+      "moves": [
+        {
+          "name": "Heat Wave",
+          "rate": 97
+        },
+        {
+          "name": "Overheat",
+          "rate": 68.5
+        },
+        {
+          "name": "Scorching Sands",
+          "rate": 33.5
+        },
+        {
+          "name": "Solar Beam",
+          "rate": 32.1
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 0,
+        "def": 0,
+        "spa": 32,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 62.8
+    },
+    "Malamar": {
+      "rank": 88,
+      "nature": "Adamant",
+      "ability": "Contrary",
+      "moves": [
+        {
+          "name": "Superpower",
+          "rate": 87.9
+        },
+        {
+          "name": "Knock Off",
+          "rate": 53.6
+        },
+        {
+          "name": "Psycho Cut",
+          "rate": 27.4
+        },
+        {
+          "name": "Throat Chop",
+          "rate": 17.5
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 0,
+        "def": 2,
+        "spa": 0,
+        "spd": 32,
+        "spe": 0
+      },
+      "spreadUsage": 11.4
+    },
+    "Barbaracle": {
+      "rank": 224,
+      "nature": "Adamant",
+      "ability": "Tough Claws",
+      "moves": [
+        {
+          "name": "Rock Slide",
+          "rate": 78
+        },
+        {
+          "name": "Close Combat",
+          "rate": 62.7
+        },
+        {
+          "name": "Liquidation",
+          "rate": 33.9
+        },
+        {
+          "name": "Cross Chop",
+          "rate": 12.6
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 29.7
+    },
+    "Dragalge": {
+      "rank": 153,
+      "nature": "Quiet",
+      "ability": "Adaptability",
+      "moves": [
+        {
+          "name": "Sludge Bomb",
+          "rate": 77.1
+        },
+        {
+          "name": "Draco Meteor",
+          "rate": 59.5
+        },
+        {
+          "name": "Dragon Pulse",
+          "rate": 41.4
+        },
+        {
+          "name": "Flip Turn",
+          "rate": 24.2
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 0,
+        "def": 2,
+        "spa": 32,
+        "spd": 0,
+        "spe": 0
+      },
+      "spreadUsage": 25.6
+    },
+    "Falinks": {
+      "rank": 220,
+      "nature": "Adamant",
+      "ability": "Defiant",
+      "moves": [
+        {
+          "name": "Close Combat",
+          "rate": 76.8
+        },
+        {
+          "name": "Rock Slide",
+          "rate": 43.2
+        },
+        {
+          "name": "Iron Head",
+          "rate": 20.9
+        },
+        {
+          "name": "Knock Off",
+          "rate": 18.1
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 14.7
+    },
+    "Salamence": {
+      "rank": 16,
+      "nature": "Timid",
+      "ability": "Intimidate",
+      "moves": [
+        {
+          "name": "Hyper Voice",
+          "rate": 88.6
+        },
+        {
+          "name": "Draco Meteor",
+          "rate": 60.5
+        },
+        {
+          "name": "Flamethrower",
+          "rate": 36.2
+        },
+        {
+          "name": "Double-Edge",
+          "rate": 12.6
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 0,
+        "def": 0,
+        "spa": 32,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 41.5
+    },
+    "Golisopod": {
+      "rank": 13,
+      "nature": "Adamant",
+      "ability": "Emergency Exit",
+      "moves": [
+        {
+          "name": "Leech Life",
+          "rate": 96.4
+        },
+        {
+          "name": "Iron Head",
+          "rate": 79.1
+        },
+        {
+          "name": "Sucker Punch",
+          "rate": 61.7
+        },
+        {
+          "name": "Drill Run",
+          "rate": 16.1
+        }
+      ],
+      "evs": {
+        "hp": 32,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 2,
+        "spe": 0
+      },
+      "spreadUsage": 37.6
+    },
+    "Baxcalibur": {
+      "rank": 59,
+      "nature": "Adamant",
+      "ability": "Thermal Exchange",
+      "moves": [
+        {
+          "name": "Glaive Rush",
+          "rate": 92
+        },
+        {
+          "name": "Ice Shard",
+          "rate": 76.7
+        },
+        {
+          "name": "Icicle Crash",
+          "rate": 39.8
+        },
+        {
+          "name": "High Horsepower",
+          "rate": 29.7
+        }
+      ],
+      "evs": {
+        "hp": 2,
+        "atk": 32,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 32
+      },
+      "spreadUsage": 17.9
+    }
+  }
+}
