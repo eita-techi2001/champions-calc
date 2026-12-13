@@ -1,10 +1,15 @@
 // One-off generator: converts season2_double_top50.single.calc.json (EV values)
 // into src/data/meta_top50.ts (Champions SP values, MetaPokemonVariant[]).
-// EV -> SP: SP = min(32, round(EV / 8)). Run: node scripts/gen_meta_top50.mjs
+// EV -> SP: SP = min(32, round(EV / 8)).
+// Run: npm run generate:meta -- <input.json> [output.ts]
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const SRC = 'D:/新しいフォルダー/pokemon kousatu/data/season2_double_top50.single.calc.json';
-const OUT = 'src/data/meta_top50.ts';
+const [SRC, OUT = 'src/data/meta_top50.ts'] = process.argv.slice(2);
+
+if (!SRC) {
+    console.error('Usage: npm run generate:meta -- <input.json> [output.ts]');
+    process.exit(1);
+}
 
 const evToSp = (ev) => Math.min(32, Math.round((ev || 0) / 8));
 

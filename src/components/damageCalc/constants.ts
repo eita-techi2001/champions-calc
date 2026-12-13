@@ -4,8 +4,8 @@ import { BattleRule } from '@/types';
 
 // Helper: Hiragana to Katakana
 export const hiraganaToKatakana = (src: string) => {
-    return src.replace(/[\u3041-\u3096]/g, function (match) {
-        var chr = match.charCodeAt(0) + 0x60;
+    return src.replace(/[\u3041-\u3096]/g, function(match) {
+        const chr = match.charCodeAt(0) + 0x60;
         return String.fromCharCode(chr);
     });
 };
@@ -160,17 +160,17 @@ export const M_A_RESIST_BERRY_ITEMS = [
 // The legacy 'mega' system box (相手チームのリスト) is kept internally but no longer
 // referenced from the visible UI.
 export const RULE_BOX_MAP: Record<BattleRule, string> = {
-    mega:    'default',
-    z:       'z-default',
+    mega: 'default',
+    z: 'z-default',
     dynamax: 'dynamax-default',
-    tera:    'mega',
+    tera: 'mega',
 };
 
 export const RULE_LABELS: Record<BattleRule, string> = {
-    mega:    'm-b',
-    z:       'Z',
+    mega: 'm-b',
+    z: 'Z',
     dynamax: 'ダイマ',
-    tera:    'テラス',
+    tera: 'テラス',
 };
 
 export const NATURE_MODIFIERS: Record<string, { boosted: keyof PokemonStats | null, reduced: keyof PokemonStats | null }> = {
@@ -209,14 +209,14 @@ export const formatNatureName = (nature: string): string => {
 export const getIconUrl = (speciesName: string) => {
     if (!speciesName) return '';
 
-    let normalizedName = speciesName
+    const normalizedName = speciesName
         .replace(/（/g, '(')
         .replace(/）/g, ')');
 
     let englishName = toEnglish(normalizedName);
 
     const isRegionalForm = englishName.includes('-Alola') || englishName.includes('-Galar') ||
-                           englishName.includes('-Hisui');
+        englishName.includes('-Hisui');
 
     englishName = englishName
         .replace(/\s*\(Active\)/gi, '')

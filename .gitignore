@@ -23,12 +23,15 @@
 # misc
 .DS_Store
 *.pem
+/.claude/
+/.codex/
 
 # debug
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+/lint-*.txt
 
 # env files (can opt-in for committing if needed)
 .env*

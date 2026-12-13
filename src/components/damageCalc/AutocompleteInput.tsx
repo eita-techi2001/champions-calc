@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import { t } from '@/core/translator';
+import { useEffect, useState } from 'react';
 import { hiraganaToKatakana } from './constants';
 
 const AutocompleteInput = ({ value, onChange, onSelect, itemList, placeholder, autoFocus }: {
@@ -13,7 +13,6 @@ const AutocompleteInput = ({ value, onChange, onSelect, itemList, placeholder, a
     autoFocus?: boolean
 }) => {
     const [show, setShow] = useState(false);
-    const [suggestions, setSuggestions] = useState<string[]>([]);
     const LIMIT = 2000;
 
     useEffect(() => {
@@ -25,14 +24,13 @@ const AutocompleteInput = ({ value, onChange, onSelect, itemList, placeholder, a
         }
     }, [show]);
 
-    useEffect(() => {
+    const suggestions = (() => {
         if (!show && !value) {
-            setSuggestions([]);
-            return;
+            return [];
         }
         const lower = value.toLowerCase();
         const kata = hiraganaToKatakana(value);
-        const filtered = itemList.filter(item => {
+        return itemList.filter(item => {
             const label = t(item);
             if (!value) return true;
             return (
@@ -41,8 +39,7 @@ const AutocompleteInput = ({ value, onChange, onSelect, itemList, placeholder, a
                 label.includes(kata)
             );
         }).slice(0, LIMIT);
-        setSuggestions(filtered);
-    }, [value, itemList, show]);
+    })();
 
     return (
         <div className="relative w-full" style={{ zIndex: show ? 1000 : 'auto' }}>
@@ -55,7 +52,6 @@ const AutocompleteInput = ({ value, onChange, onSelect, itemList, placeholder, a
                 }}
                 onFocus={() => {
                     setShow(true);
-                    if (suggestions.length === 0 && !value) setSuggestions(itemList.slice(0, LIMIT));
                 }}
                 onBlur={() => setTimeout(() => setShow(false), 200)}
                 onKeyDown={(e) => {

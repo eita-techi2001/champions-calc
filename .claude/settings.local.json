@@ -1,8 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(rm src/reporting/csvWriter.ts)",
-      "Bash(rmdir src/reporting)"
-    ]
-  }
-}

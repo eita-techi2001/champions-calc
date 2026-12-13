@@ -1,17 +1,20 @@
 'use client';
 
-import { memo, useState, useEffect } from 'react';
+import type { CalculationRow } from '@/types';
+
 import { t, toEnglish, translateText } from '@/core/translator';
+import { memo, useState } from 'react';
 import { getIconUrl, getItemIconUrl, getTypeIconUrl } from './constants';
 import RowDetailPopup from './RowDetailPopup';
 
-const ResultsTable = memo(function ResultsTable({ headers, rows, highlightEfficient }: { headers: string[], rows: any[], highlightEfficient?: boolean }) {
-    const [displayLimit, setDisplayLimit] = useState(50);
-    const [popupRow, setPopupRow] = useState<any>(null);
+const ResultsTable = memo(function ResultsTable({ headers, rows, highlightEfficient }: { headers: string[], rows: CalculationRow[], highlightEfficient?: boolean }) {
+    const [pagination, setPagination] = useState({ rows, limit: 50 });
+    const [popupRow, setPopupRow] = useState<CalculationRow | null>(null);
 
-    useEffect(() => {
-        setDisplayLimit(50);
-    }, [rows]);
+    const displayLimit = pagination.rows === rows ? pagination.limit : 50;
+    if (pagination.rows !== rows) {
+        setPagination({ rows, limit: 50 });
+    }
 
     if (!rows || rows.length === 0) {
         return <div className="text-center py-8 text-gray-500">No results found.</div>;
@@ -21,14 +24,14 @@ const ResultsTable = memo(function ResultsTable({ headers, rows, highlightEffici
     const hasMore = displayLimit < rows.length;
 
     const handleShowMore = () => {
-        setDisplayLimit(prev => Math.min(prev + 50, rows.length));
+        setPagination({ rows, limit: Math.min(displayLimit + 50, rows.length) });
     };
 
     const handleShowAll = () => {
-        setDisplayLimit(rows.length);
+        setPagination({ rows, limit: rows.length });
     };
 
-    const renderCell = (header: string, val: string, row: any) => {
+    const renderCell = (header: string, val: string, row: CalculationRow) => {
         if (header.includes('持ち物')) {
             const eng = toEnglish(val);
             const url = getItemIconUrl(eng);

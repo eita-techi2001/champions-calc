@@ -1,8 +1,10 @@
 'use client';
 
+import type { CalculationRow } from '@/types';
+
+import { t, toEnglish, translateText } from '@/core/translator';
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { t, toEnglish, translateText } from '@/core/translator';
 import { getIconUrl, getItemIconUrl, getTypeIconUrl } from './constants';
 
 type Pattern = 'attack' | 'defense' | 'offLine' | 'defLine';
@@ -13,27 +15,27 @@ type Entry =
     | { type: 'heading'; text: string }
     | { type: 'field'; label: string; value: string };
 
-const detectPattern = (row: any): Pattern => {
+const detectPattern = (row: CalculationRow): Pattern => {
     if ('相手火力' in row) return 'defLine';
     if ('H1' in row || 'H32' in row || 'HB/HD特化' in row) return 'offLine';
     if ('HP実数' in row) return 'defense';
     return 'attack';
 };
 
-const isMeaningful = (v: any): boolean => {
+const isMeaningful = (v: unknown): boolean => {
     if (v === null || v === undefined) return false;
     const s = String(v);
     return s !== '' && s !== '-';
 };
 
-const pushField = (entries: Entry[], row: any, key: string, labelOverride?: string) => {
+const pushField = (entries: Entry[], row: CalculationRow, key: string, labelOverride?: string) => {
     if (!(key in row)) return;
     const v = row[key];
     if (!isMeaningful(v)) return;
     entries.push({ type: 'field', label: labelOverride ?? key, value: String(v) });
 };
 
-const buildEntries = (row: any, pattern: Pattern): Entry[] => {
+const buildEntries = (row: CalculationRow, pattern: Pattern): Entry[] => {
     const entries: Entry[] = [];
 
     if (pattern === 'attack') {
@@ -98,7 +100,7 @@ const buildEntries = (row: any, pattern: Pattern): Entry[] => {
     return entries;
 };
 
-const RowDetailPopup = ({ row, onClose }: { row: any; onClose: () => void }) => {
+const RowDetailPopup = ({ row, onClose }: { row: CalculationRow; onClose: () => void }) => {
     useEffect(() => {
         const handleEscape = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
         document.addEventListener('keydown', handleEscape);
@@ -127,7 +129,7 @@ const RowDetailPopup = ({ row, onClose }: { row: any; onClose: () => void }) => 
                                     onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
                             )}
                             <div>
-                                <div className="font-bold text-slate-900 text-sm">{row['相手'] || t(species)}</div>
+                                <div className="font-bold text-slate-900 text-sm">{String(row['相手'] || t(species ?? ''))}</div>
                                 <div className="flex items-center gap-1.5 mt-0.5">
                                     {teraUrl && <img src={teraUrl} alt={oppTera} className="w-10 h-5 object-contain" />}
                                     {itemUrl && <img src={itemUrl} alt={oppItem} className="w-6 h-6 object-contain" />}

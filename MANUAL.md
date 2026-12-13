@@ -15,8 +15,17 @@ src/
 │   └── globals.css           Tailwind v4 のグローバル CSS
 │
 ├── components/               React UI 層
-│   ├── DamageCalculator.tsx  メイン画面（約 2,500 行のクライアント・コンポーネント）
+│   ├── DamageCalculator.tsx  画面全体の組み立て（クライアント・コンポーネント）
 │   └── damageCalc/
+│       ├── useDamageCalculator.tsx 状態・計算・保存の連携
+│       ├── useTeamManagement.ts    チーム操作・PokePaste入出力
+│       ├── usePokemonStatFields.tsx SP・ランク入力
+│       ├── TeamPicker.tsx          チーム選択・作成
+│       ├── PokemonEditor.tsx       ポケモン入力フォーム
+│       ├── OpponentList.tsx        相手一覧・並べ替え
+│       ├── FieldSettings.tsx       環境・サポート設定
+│       ├── CalculationResults.tsx  結果タブ・CSV/TSV操作
+│       ├── BoxDialogs.tsx          チーム作成・名前変更・入出力ダイアログ
 │       ├── AutocompleteInput.tsx   日本語入力対応サジェスト
 │       ├── ResultsTable.tsx        結果テーブル（行ポップアップ付き）
 │       ├── RowDetailPopup.tsx      ダメージ詳細ダイアログ
@@ -52,7 +61,7 @@ src/
 └── types.ts                  共通の型定義
 ```
 
-`environment/` と `modifiers/` は現状空のディレクトリです。
+画面の責務ごとにコンポーネントを分け、状態の連携は専用フックにまとめています。
 
 ---
 
@@ -71,7 +80,7 @@ src/
 - **manage モード**（チーム管理）：Box（=チーム）一覧 → 個体詳細編集
 
 ### 2-3. ルール (Battle Rule)
-[types.ts:97](src/types.ts#L97) `BattleRule = 'tera' | 'mega' | 'z' | 'dynamax'`
+[types.ts](src/types.ts) `BattleRule = 'tera' | 'mega' | 'z' | 'dynamax'`
 
 Box ごとにルールが紐付き、UI（テラスタル選択、メガストーン、Z 結晶など）が切り替わります。`mega` を選ぶと種族・学習技・特性が M-C レギュ準拠に絞られます。
 
@@ -96,8 +105,8 @@ Box ごとにルールが紐付き、UI（テラスタル選択、メガスト�
 
 実装ポイント:
 - 型 [`PokemonStats`](src/types.ts#L10) の `evs` フィールドが SP 値（0–32）を保持
-- [calculator.ts:43-53](src/lib/logic.ts#L43-L53) で `SP × 8 = EV` 相当のステ計算式に変換し、`@smogon/calc` へ橋渡し
-- [lineExplorer.ts:56-91](src/core/lineExplorer.ts#L56-L91) の二分探索範囲は 0–32
+- [calculator.ts](src/lib/logic.ts) で `SP × 8 = EV` 相当のステ計算式に変換し、`@smogon/calc` へ橋渡し
+- [lineExplorer.ts](src/core/lineExplorer.ts) の二分探索範囲は 0–32
 - [pokepaste.ts](src/lib/pokepaste.ts) は import 時に旧 EV（>32）を検出し SP に自動変換、export は `SPs:` ラベル
 
 ### 3-2. ダメージ計算 ([core/calculator.ts](src/core/calculator.ts))
@@ -110,7 +119,7 @@ Box ごとにルールが紐付き、UI（テラスタル選択、メガスト�
 - **メガシンカ**：`mega_evolutions.ts` から種族値・タイプ・特性を上書き
 - **多段技**：`FIXED_MULTIHIT_MOVES`（トリプルアクセル等）の固定回数、それ以外は設定可
 - **Champions 新特性**：ドラゴンスキン等を手動でパッチ（`@smogon/calc` 未対応のため）
-- **タイプ相性ラベル**：4× / 0.25× / 無効を「ばつぐん×2」「いまひとつ×2」「無効」と表示 ([logic.ts:21-41](src/lib/logic.ts#L21-L41))
+- **タイプ相性ラベル**：4× / 0.25× / 無効を「ばつぐん×2」「いまひとつ×2」「無効」と表示 ([logic.ts](src/lib/logic.ts))
 
 ### 3-3. バリアント展開 ([lib/logic.ts](src/lib/logic.ts))
 
@@ -174,7 +183,7 @@ JSON ファイルはモジュールレベル `jsonCache` で読込み一度き�
 
 ## 5. 場の状態 (`GlobalFieldState`)
 
-[types.ts:67-93](src/types.ts#L67-L93)
+[types.ts](src/types.ts)
 
 - `weather`：晴れ / 雨 / 砂 / 雪 / 大日照 / 大雨 / 乱気流
 - `terrain`：エレキ / グラス / サイコ / ミスト
@@ -194,24 +203,26 @@ JSON ファイルはモジュールレベル `jsonCache` で読込み一度き�
 
 - 表示制限は 50 件刻みのページング（`hasMore` ボタン）
 - 行クリックで [`RowDetailPopup.tsx`](src/components/damageCalc/RowDetailPopup.tsx) に詳細
-- ヘッダーは [constants.ts:14-19](src/components/damageCalc/constants.ts#L14-L19) で定義:
+- ヘッダーは [constants.ts](src/components/damageCalc/constants.ts) で定義:
   - `HEADERS_ATTACK`（攻撃）
   - `HEADERS_DEF_PHYS` / `HEADERS_DEF_SPEC`（耐久 物理/特殊）
   - `HEADERS_OFF_LINE`（火力ライン）
   - `HEADERS_DEF_LINE_PHYS` / `HEADERS_DEF_LINE_SPEC`（耐久ライン）
 
-重複行は `deduplicateResults` / `filterRedundantSameResult` で抑制（[logic.ts:85-170](src/lib/logic.ts#L85-L170)）。
+重複行は `deduplicateResults` / `filterRedundantSameResult` で抑制（[logic.ts](src/lib/logic.ts)）。
 
 ---
 
 ## 7. セットアップと実行
 
 ```bash
-npm install
+npm ci
 npm run dev      # 開発サーバ (http://localhost:3000)
 npm run build    # 本番ビルド
 npm start        # 本番起動
-npm run lint     # ESLint
+npm run lint     # ESLint（既存の指摘あり）
+npm run typecheck # TypeScript
+npm test         # データ・保存データ移行の回帰確認
 ```
 
 - Node 環境変数 `NEXT_PUBLIC_*` は現状未使用
@@ -235,6 +246,8 @@ npm run lint     # ESLint
 ---
 
 ## 9. 既知の前提・注意
+
+- 現在の画面は M-C ルール向けです。他ルールは内部実装のみ残しており、ルール選択は非表示です。
 
 - IV は常に 31 固定。UI に出さないだけで内部にもフィールドはありますが定数として扱います。
 - メガ種族の学習技は M-A レギュではベース種族の技を継承します（例：Charizard-Mega-X は Charizard の learnset）。例外：`Floette-Mega → Floette-Eternal`、`Meowstic-M-Mega → Meowstic`。

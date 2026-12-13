@@ -109,10 +109,18 @@ export interface CalculationSettings {
 }
 
 // Pokemon Box Management
+/** Metadata added to reference variants when they are stored in a team. */
+export type StoredOpponent = MetaPokemonVariant
+    & Pick<UserPokemonConfig, 'level' | 'ivs' | 'ranks'>
+    & { id?: string; groupId?: string; customLabel?: string };
+
+export type EditablePokemonConfig = UserPokemonConfig
+    & Pick<StoredOpponent, 'id' | 'groupId' | 'customLabel'>;
+
 export interface PokemonBox {
     id: string;
     name: string;
-    opponents: MetaPokemonVariant[];
+    opponents: StoredOpponent[];
     excludedIds: string[];
     isDefault: boolean;
     createdAt: number;
@@ -124,4 +132,17 @@ export interface PokemonBox {
 export interface BoxesState {
     boxes: PokemonBox[];
     activeBoxId: string;
+}
+
+/** Display columns vary by result tab; metadata is shared by tables and exports. */
+export interface CalculationRow {
+    [column: string]: unknown;
+    _meta?: { species?: string;[key: string]: unknown };
+}
+
+export interface CalculationTables {
+    attack: CalculationRow[];
+    defense: { physical: CalculationRow[]; special: CalculationRow[] };
+    defenseLine: { physical: CalculationRow[]; special: CalculationRow[] };
+    offensiveLine: CalculationRow[];
 }

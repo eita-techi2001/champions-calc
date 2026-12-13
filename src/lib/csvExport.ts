@@ -1,9 +1,10 @@
+import type { CalculationRow } from '@/types';
 import { t, translateText } from '@/core/translator';
 
 export interface CsvSection {
     title?: string;
     headers: string[];
-    rows: any[];
+    rows: CalculationRow[];
 }
 
 function escapeCsvCell(value: string): string {
@@ -20,7 +21,7 @@ function escapeTsvCell(value: string): string {
     return value.replace(/[\t\r\n]+/g, ' ');
 }
 
-function cellFor(header: string, row: any): string {
+function cellFor(header: string, row: CalculationRow): string {
     const raw = row?.[header];
 
     if (header === '相手') {

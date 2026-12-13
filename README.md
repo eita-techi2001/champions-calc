@@ -1,36 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ポケモン一括ダメージ計算
 
-## Getting Started
+自分のポケモン1匹と複数の対戦相手をまとめて比較し、技・能力値配分・持ち物の検討を支援するWebアプリです。個別に計算条件を入力し直す手間を減らすことを目的にしています。
 
-First, run the development server:
+現在の画面は Pokémon Champions のM-Cルール向けです。計算には `@smogon/calc` の第9世代エンジンを利用し、SPやメガシンカなどの独自補正を加えています。
+
+## 主な機能
+
+- **一括計算**：登録した相手への攻撃ダメージと、相手から受ける物理・特殊ダメージを比較
+- **火力・耐久ライン探索**：目標の確定数や生存条件を満たすSP配分を探索
+- **条件設定**：性格、特性、持ち物、技、能力ランク、天候、フィールド、壁などを指定
+- **相手チーム管理**：チームの作成、編集、複製、並べ替え、計算対象からの除外
+- **入出力**：PokePaste形式の取り込み・書き出し、計算結果のCSV保存・TSVコピー
+- **ブラウザ保存**：チームと種族ごとの既定設定をlocalStorageに保存
+
+## 起動方法
+
+Node.js 20.9以上とnpmを使用します。環境変数やデータベースの設定は不要です。
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+[http://localhost:3000](http://localhost:3000) を開きます。本番モードでは `npm run build` の後に `npm start` を実行します。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 使い方
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. 「自分のポケモン」で種族を選び、技・持ち物・SP配分などを設定します。
+2. 「相手リスト」で比較するチームを選び、「このチームを使う」で計算対象に設定します。
+3. 自分のポケモンの画面で計算を実行し、攻撃・耐久・火力ライン・耐久ラインの結果を切り替えます。
 
-## Learn More
+詳細な仕様は [MANUAL.md](MANUAL.md) に記載しています。
 
-To learn more about Next.js, take a look at the following resources:
+## 技術構成と設計
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| 領域 | 技術・役割 |
+| --- | --- |
+| UI | Next.js 16 App Router / React 19 / TypeScript / Tailwind CSS 4 |
+| サーバー処理 | Server Actionsによるデータ取得と計算実行 |
+| 計算エンジン | `@smogon/calc` とChampions向け補正 |
+| 永続化 | localStorage。チームは利用中のブラウザに保存 |
+| データ | リポジトリ内のJSON・TypeScript定義 |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```text
+src/
+├── app/                       ページ、レイアウト、Server Actions
+├── components/
+│   ├── DamageCalculator.tsx    画面全体の組み立て
+│   └── damageCalc/             入力・チーム管理・結果表示と状態管理フック
+├── core/                      ダメージ計算、ライン探索、翻訳
+├── lib/                       結果集計、保存、PokePaste、CSV/TSV
+├── data/                      種族・技・翻訳・対戦相手の定義
+└── types.ts                   共通の型
+```
 
-## Deploy on Vercel
+画面を入力フォーム・チーム一覧・相手一覧・環境設定・結果・ダイアログに分割しています。状態の連携は `useDamageCalculator`、チーム操作は `useTeamManagement`、SP・ランク入力は `usePokemonStatFields` が担当します。計算処理はUIから分離し、特性・テラスタルなどの条件分岐を展開して結果を集計します。
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 開発・検証
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run typecheck   # TypeScriptの型チェック
+npm test            # 対戦相手データと保存データ移行の回帰確認
+npm run lint        # ESLintによる静的解析
+npm run build       # 本番ビルド
+```
+
+`npm test` はメガ対戦リストの種族・特性・攻撃技・SP上限・ID重複と、保存済みチームの移行を検証します。計算全体や画面操作を網羅するテストではありません。既存の計算処理などには `any` 型を含むESLintの指摘が残っています。
+
+対戦相手データの再生成には別途入力JSONが必要です。通常の起動・ビルドでは再生成は不要です。
+
+```bash
+npm run generate:meta -- path/to/input.json
+```
+
+入力は `meta`（`source`、`fetched_at`、`season`、`rule`、`level`）と `pokemon` 配列を含むJSONです。変換内容は [生成スクリプト](scripts/gen_meta_top50.mjs) を参照してください。
+
+## 前提・制限
+
+- 非公式の個人開発ツールです。ゲーム内のすべての挙動を検証したものではありません。
+- SPは各能力0〜32、合計66を前提にしています。内部の `evs` フィールドはSPを表します。
+- 現在の画面はM-C向けです。他ルールの内部実装も残っていますが、画面のルール選択には表示していません。
+- 保存データは端末・ブラウザ間で同期されません。必要に応じてPokePaste形式で書き出してください。
+- 種族・技・ルールのデータは同梱したスナップショットです。外部サイトからの自動更新はありません。
+- 画像の一部は外部URLを参照するため、表示にはインターネット接続が必要です。
+
+## データ・依存ライブラリ
+
+ダメージ計算には [Smogon Damage Calculator](https://github.com/smogon/damage-calc) を使用しています。種族・技・翻訳などのデータは `src/data/`、対戦相手データの出典情報は各定義ファイルのコメントを参照してください。ポケモンに関する名称・画像等の権利は各権利者に帰属します。
+
+変更時の確認手順とコミットメッセージの方針は [CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。
